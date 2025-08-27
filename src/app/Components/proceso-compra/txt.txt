@@ -1,0 +1,1748 @@
+/* body,
+html {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  font-family: "Segoe UI", sans-serif;
+}
+
+.video-background {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  object-fit: cover;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.navbar {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  padding: 1rem 2rem;
+  background-color: rgba(0, 0, 0, 0.4);
+  z-index: 2;
+}
+
+.navbar button {
+  color: white;
+  font-weight: bold;
+}
+
+.overlay-content {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  background-color: rgba(255, 255, 255, 0.92);
+  padding: 2rem;
+  border-radius: 1rem;
+}
+p,
+h1,
+h4 {
+  color: white;
+}
+.overlay-content > button {
+  font-size: 20px;
+}
+.texto-descriptivo {
+  font-size: 14px;
+  color: #444;
+  margin-bottom: 20px;
+}
+
+.resumen-compra {
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+  border: 1px solid #ddd;
+}
+
+.resumen-compra mat-card-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #222;
+  margin-bottom: 16px;
+}
+
+.detalle-item {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: #555;
+}
+
+.total-final {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #1976d2; /* Color primario de Angular Material */
+  border-top: 1px solid #ddd;
+  padding-top: 12px;
+}
+
+.acciones-compra {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 24px;
+}
+/* -------------------------------------------------- */
+import Swal from 'sweetalert2';
+import emailjs, { EmailJSResponseStatus } from '@emailjs/browser';
+import {
+  AfterViewInit,
+  Component,
+  inject,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+  viewChild,
+} from '@angular/core';
+import {
+  FormBuilder,
+  Validators,
+  FormsModule,
+  ReactiveFormsModule,
+  FormControl,
+  FormGroup,
+} from '@angular/forms';
+import { MatInputModule } from '@angular/material/input';
+import { MatRadioModule } from '@angular/material/radio';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatStepper, MatStepperModule } from '@angular/material/stepper';
+import { MatSelectModule } from '@angular/material/select';
+import { FormaPago } from '../../Interfaces/forma-pago';
+import { FormaPagoService } from '../../Services/forma-pago.service';
+import { Subscription } from 'rxjs';
+import { NgFor, NgIf } from '@angular/common';
+import { TransporteService } from '../../Services/transporte.service';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { PartidoService } from '../../Services/partido.service';
+import { Partido } from '../../Interfaces/partido';
+import { Transporte } from '../../Interfaces/transporte';
+import { TicketService } from '../../Services/ticket.service';
+import { DetalleTicketService } from '../../Services/detalle-ticket.service';
+import { formatDate } from '@angular/common';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { ArchivosAdjuntosService } from '../../Services/archivos-adjuntos.service';
+import { HttpClient } from '@angular/common/http';
+// import { loadMercadoPago } from "@mercadopago/sdk-js";
+import { PagoComponent } from '../MercadoPago/pago/pago.component';
+import {
+  MercadoPagoService,
+  PreferenciaRequest,
+} from '../../Services/mercado-pago.service';
+
+declare var MercadoPago: any;
+@Component({
+  selector: 'app-proceso-compra',
+  imports: [
+    MatButtonModule,
+    MatStepperModule,
+    FormsModule,
+    MatRadioModule,
+    NgFor,
+    NgIf,
+    ReactiveFormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    RouterModule,
+    MatCheckboxModule,
+    PagoComponent,
+    MatCardModule,
+  ],
+  templateUrl: './proceso-compra.component.html',
+  styleUrl: './proceso-compra.component.css',
+})
+export class ProcesoCompraComponent
+  implements OnInit, OnDestroy, AfterViewInit
+{
+  private suscripcion = new Subscription();
+  private _formBuilder = inject(FormBuilder);
+
+  partidoForm = this._formBuilder.group({
+    partido: this._formBuilder.control<Partido | null>(
+      null,
+      Validators.required
+    ),
+  });
+
+  tipoTransporteForm = this._formBuilder.group({
+    tipoTransporte: ['', Validators.required],
+  });
+
+  formaPagoForm = this._formBuilder.group({
+    formaPago: this._formBuilder.control<FormaPago | null>(
+      null,
+      Validators.required
+    ),
+  });
+
+  unidadForm = this._formBuilder.group({
+    unidadSeleccionada: this._formBuilder.control<Transporte | null>(
+      null,
+      Validators.required
+    ),
+  });
+
+  cantidadPersonasForm = this._formBuilder.group({
+    cantidadPersonas: ['', Validators.required],
+  });
+
+  isEditable = false;
+  value: any;
+  viewValue: any;
+  lugarXUnidad: any;
+  unidad: any;
+  lugaresUnidadesTotal: any;
+  lugaresDisponibles: any;
+  formasPago: any[] = [];
+  listadoPartidos: any[] = [];
+  listadoTiposTransportes: any[] = [];
+
+  partidoSeleccionado: any;
+  transporteSeleccionado: any;
+  formaPagoSeleccionada: any;
+  unidadTransporteSeleccionada: any;
+
+  // precioBase: number = 40000;
+  // costoTotal: number = this.precioBase;
+  precioBoleto: any;
+
+  cantidadPersonas: any;
+  montoTotalTodo: any;
+  _snackBar = inject(MatSnackBar);
+  @ViewChild('stepper') stepper!: MatStepper;
+  pasajerosFormArray = this._formBuilder.array([]);
+
+  formularioCompleto = this._formBuilder.group({
+    pasajerosFormArray: this.pasajerosFormArray,
+  });
+
+  usuarioSuscripto = localStorage.getItem('suscripto');
+  email = localStorage.getItem('email') || '';
+  // formularioEmail = this._formBuilder.group({
+  //   email: [this.email, Validators.required],
+  // });
+  formularioEmail = this._formBuilder.group({
+    email: ['', Validators.required],
+  });
+
+  imagen = `${window.location.origin}/assets/logo.png`;
+  montoSuscripcion: any;
+  monto2000: number = 2000;
+  monto10000: number = 10000;
+  totalMontoMercadoPago: number = 0;
+  compraId!: string;
+  externalReference: any;
+  constructor(
+    private formaPagoService: FormaPagoService,
+    private transporteService: TransporteService,
+    private partidoService: PartidoService,
+    private ticketService: TicketService,
+    private detalleTicketService: DetalleTicketService,
+    private router: Router,
+    private adjuntoService: ArchivosAdjuntosService,
+    private http: HttpClient,
+    private route: ActivatedRoute,
+    private mpService: MercadoPagoService
+  ) {}
+  ngAfterViewInit(): void {}
+
+  ngOnInit(): void {
+    // Ejemplo: obtener el ID de la compra desde la URL
+    // this.compraId = this.route.snapshot.paramMap.get('id')!;
+
+    // // Llamada a tu backend para obtener los datos de la compra
+    // this.http
+    //   .get<any>(`https://localhost:7045/api/MercadoPago/${this.compraId}`)
+    //   .subscribe((data) => {
+    //     this.totalMontoMercadoPago = data.total; // El backend devuelve el monto total
+    //   });
+
+    if (this.usuarioSuscripto === 'True') {
+      this.montoSuscripcion = 2000;
+    } else {
+      this.montoSuscripcion = 10000;
+    }
+    console.log('this.montoSuscripcion', this.montoSuscripcion);
+
+    this.suscripcion.add(
+      this.partidoService.getPartidos().subscribe({
+        next: (lp: Partido[]) => {
+          console.log(lp);
+
+          this.listadoPartidos = lp.map((p) => ({
+            value: p, // ← guarda el objeto partido completo
+            viewValue: `${formatDate(p.fecha, 'dd/MM/yyyy', 'en-US')}: ${
+              p.equipoLocal
+            } vs ${p.equipoVisitante}`,
+          }));
+        },
+        error: () => {
+          console.error('Error al obtener los partidos');
+        },
+      })
+    );
+
+    this.partidoForm.get('partido')?.valueChanges.subscribe((valor: any) => {
+      this.partidoSeleccionado = `${formatDate(
+        valor.fecha,
+        'dd/MM/yyyy',
+        'en-US'
+      )} | ${valor.equipoLocal} vs ${valor.equipoVisitante}`;
+    });
+
+    this.suscripcion.add(
+      this.transporteService.getTransportes().subscribe({
+        next: (lt: Transporte[]) => {
+          console.log(lt);
+
+          this.listadoTiposTransportes = lt.map((t) => ({
+            value: t, // ← guarda el objeto partido completo
+            viewValue: t.tipoTransporte,
+          }));
+        },
+        error: () => {
+          console.error('Error al obtener los partidos');
+        },
+      })
+    );
+
+    this.tipoTransporteForm
+      .get('tipoTransporte')
+      ?.valueChanges.subscribe((valor: any) => {
+        console.log(valor);
+
+        this.transporteSeleccionado = valor.tipoTransporte;
+        this.precioBoleto = Number(valor.precioBoleto ?? 0);
+      });
+
+    this.suscripcion.add(
+      this.formaPagoService.getFormasPago().subscribe({
+        next: (fp: FormaPago[]) => {
+          this.formasPago = fp.map((f) => ({
+            value: f,
+            viewValue: f.nombre,
+          }));
+        },
+        error: () => {
+          console.error('Error al obtener formas de pago');
+        },
+      })
+    );
+
+    this.formaPagoForm
+      .get('formaPago')
+      ?.valueChanges.subscribe((valor: any) => {
+        this.formaPagoSeleccionada = valor.nombre;
+      });
+
+    this.unidadForm
+      .get('unidadSeleccionada')
+      ?.valueChanges.subscribe((valor: any) => {
+        console.log(valor);
+
+        this.unidadTransporteSeleccionada = valor.unidad;
+      });
+
+    this.cantidadPersonasForm
+      .get('cantidadPersonas')
+      ?.valueChanges.subscribe((valor: any) => {
+        console.log('valor valor valoe', valor);
+        this.cantidadPersonas = valor;
+        this.actualizarMontoTotal();
+
+        this.pasajerosFormArray.clear();
+
+        for (let index = 0; index < valor; index++) {
+          this.pasajerosFormArray.push(this.crearFormularioPasajeros());
+        }
+      });
+
+    if (this.usuarioSuscripto === 'True') {
+      this.formularioEmail.get('email')?.setValue(this.email);
+      this.formularioEmail.get('email')?.disable();
+      return;
+    } else {
+      this.formularioEmail.get('email')?.enable();
+      this.formularioEmail.get('email')?.reset();
+    }
+  }
+
+  onSeleccionTipoTransporte(tipo: any) {
+    const tipoTransporte = tipo.tipoTransporte;
+
+    if (tipoTransporte === 'Traffic') {
+      this.transporteService
+        .getAsientosUnidadesTraffics()
+        .subscribe((res: any) => {
+          console.log('res', res);
+
+          this.lugaresDisponibles =
+            res.resultado?.filter((u: any) => u.disponibles > 0) ?? [];
+          console.log('Lugares disponibles:', this.lugaresDisponibles);
+        });
+    } else if (tipoTransporte === 'Colectivo') {
+      this.transporteService
+        .getAsientosUnidadesColectivos()
+        .subscribe((res: any) => {
+          console.log('res', res);
+          this.lugaresDisponibles =
+            res.resultado?.filter((u: any) => u.disponibles > 0) ?? [];
+        });
+    }
+  }
+
+  actualizarMontoTotal() {
+    // const cantidad =
+    //   Number(this.cantidadPersonasForm.value.cantidadPersonas) || 0;
+    // const precioUnitario = this.precioBase;
+    // const precioBoleto = Number(this.precioBoleto) || 0;
+    // console.log('Cantidad:', this.cantidadPersonas);
+    // console.log('Precio Unitario:', precioUnitario);
+    // console.log('Precio Boleto:', precioBoleto);
+
+    // this.montoTotalTodo =
+    //   precioUnitario * Number(this.cantidadPersonas) + precioBoleto;
+
+    const cantidad =
+      Number(this.cantidadPersonasForm.value.cantidadPersonas) || 0;
+    const precioBoleto = Number(this.precioBoleto) || 0;
+    console.log('Cantidad:', this.cantidadPersonas);
+    console.log('Precio Boleto:', precioBoleto);
+
+    this.montoTotalTodo =
+      precioBoleto * Number(this.cantidadPersonas) + this.montoSuscripcion;
+  }
+
+  // async finalizarCompra() {
+  //   console.log(this.usuarioSuscripto);
+  //   const emailUsuario = this.formularioEmail.value.email;
+  //   const unidadSeleccionada = this.unidadForm.value.unidadSeleccionada;
+  //   const idTransporte = unidadSeleccionada?.transporteId;
+  //   const cantidadSolicitada = Number(
+  //     this.cantidadPersonasForm.value.cantidadPersonas
+  //   );
+  //   const cantidad = cantidadSolicitada;
+  //   const precioUnitario = this.precioBoleto;
+  //   const total =
+  //     cantidad * precioUnitario + this.precioBoleto + this.montoSuscripcion;
+  //   this.montoTotalTodo = total;
+  //   console.log('this.montoTotalTodo', this.montoTotalTodo);
+
+  //   // Primero verifico disponibilidad
+  //   this.transporteService.getAsientosDisponibles(idTransporte).subscribe({
+  //     next: async (res) => {
+  //       const disponibles = res.disponibles;
+
+  //       if (cantidadSolicitada > disponibles) {
+  //         Swal.fire({
+  //           icon: 'error',
+  //           title: 'Asientos insuficientes',
+  //           text: `Solo quedan ${disponibles} asientos disponibles.`,
+  //         });
+  //         return;
+  //       }
+  //       const req: PreferenciaRequest = {
+  //         title: 'Compra Traffics / Colectivo',
+  //         quantity: 1,
+  //         price: this.montoTotalTodo, // ahora correcto, porque es un solo ítem total
+  //       };
+  //       // ✅ Crear preferencia en backend para Mercado Pago
+  //       const preference = await this.mpService
+  //         .crearPreferencia(req)
+  //         .toPromise(); // debe devolver { id: preferenceId }
+  //       if (!preference || !preference.id) {
+  //         Swal.fire({
+  //           icon: 'error',
+  //           title: 'No se pudo generar la preferencia de pago',
+  //         });
+  //         return;
+  //       }
+  //       const preferenceId = preference.id;
+  //       const mp = new (window as any).MercadoPago(
+  //         'TEST-b900bea8-3d09-485b-955d-7ab2d6551ac0', // reemplazá con tu key
+  //         { locale: 'es-AR' }
+  //       );
+  //       const bricksBuilder = mp.bricks();
+
+  //       await bricksBuilder.create('wallet', 'wallet_container', {
+  //         initialization: { preferenceId },
+  //         callbacks: {
+  //           onReady: () => console.log('Bricks listo'),
+  //           onError: (err: any) => {
+  //             console.error('Error Mercado Pago:', err);
+  //             Swal.fire({ icon: 'error', title: 'Error en el pago' });
+  //           },
+  //           onSubmit: async (data: any) => {
+  //             console.log('Pago completado:', data);
+
+  //             // Solo si el pago fue exitoso, guardo ticket y detalles
+  //             const ticket: any = {
+  //               idFormasPago: (this.formaPagoForm.value.formaPago as FormaPago)
+  //                 ?.id,
+  //               fechaEmision: new Date(),
+  //               idUsuario: 1,
+  //               total: total,
+  //               idEstado: 2, // pagado
+  //               precioUnitario: precioUnitario,
+  //               emailUsuario: emailUsuario,
+  //             };
+
+  //             try {
+  //               const ticketCreado: any = await this.ticketService
+  //                 .postTicket(ticket)
+  //                 .toPromise();
+  //               const detalles = [];
+  //               const partidoSeleccionado = this.partidoForm.value.partido?.id;
+
+  //               for (let i = 0; i < cantidad; i++) {
+  //                 const pasajeroForm = this.pasajerosFormArray.at(i);
+  //                 const detalle: any = {
+  //                   idTicket: ticketCreado.resultado.id,
+  //                   idTransporte: unidadSeleccionada?.transporteId,
+  //                   precio: precioUnitario,
+  //                   total: precioUnitario,
+  //                   cantidad: 1,
+  //                   idAsiento: 10, // ajustar según asientos
+  //                   idPartido: partidoSeleccionado,
+  //                   grupoSanguineo: pasajeroForm.get('grupoSanguineo')?.value,
+  //                   dni: pasajeroForm.get('dni')?.value,
+  //                 };
+  //                 detalles.push(detalle);
+  //               }
+
+  //               for (let i = 0; i < detalles.length; i++) {
+  //                 const detalleCreado: any = await this.detalleTicketService
+  //                   .postDetalleTicket(detalles[i])
+  //                   .toPromise();
+
+  //                 const archivos: File[] =
+  //                   this.pasajerosFormArray.at(i).get('archivos')?.value || [];
+
+  //                 if (archivos.length > 0) {
+  //                   await this.crearDetalleYSubirArchivos(
+  //                     detalleCreado.resultado.id,
+  //                     archivos
+  //                   );
+  //                 }
+  //               }
+
+  //               this.openSnackBar();
+  //               this.enviarEmail();
+  //               this.router.navigate(['dashboard']);
+  //             } catch (error) {
+  //               console.error('Error al crear ticket o detalles', error);
+  //               Swal.fire({
+  //                 icon: 'error',
+  //                 title: 'Error al guardar la compra',
+  //               });
+  //             }
+  //           },
+  //         },
+  //       });
+  //     },
+  //     error: (e) => {
+  //       console.error('Error al verificar asientos', e);
+  //     },
+  //   });
+  // }
+  async finalizarCompra() {
+    console.log('--- INICIO FINALIZAR COMPRA ---');
+
+    const emailUsuario = this.formularioEmail.value.email;
+    const unidadSeleccionada = this.unidadForm.value.unidadSeleccionada;
+    const idTransporte = unidadSeleccionada?.transporteId;
+    const cantidadSolicitada = Number(
+      this.cantidadPersonasForm.value.cantidadPersonas
+    );
+    const precioUnitario = this.precioBoleto;
+    const total =
+      cantidadSolicitada * precioUnitario +
+      this.precioBoleto +
+      this.montoSuscripcion;
+    this.montoTotalTodo = total;
+
+    // 1️⃣ Verificar disponibilidad
+    this.transporteService.getAsientosDisponibles(idTransporte).subscribe({
+      next: async (res) => {
+        if (cantidadSolicitada > res.disponibles) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Asientos insuficientes',
+            text: `Solo quedan ${res.disponibles} asientos disponibles.`,
+          });
+          return;
+        }
+
+        // 2️⃣ Crear preferencia en backend
+        const req: PreferenciaRequest = {
+          title: 'Compra Traffics / Colectivo',
+          quantity: 1,
+          price: this.montoTotalTodo,
+        };
+
+        let preference: any;
+        try {
+          preference = await this.mpService.crearPreferencia(req).toPromise();
+          console.log('Preferencia creada:', preference);
+        } catch (err) {
+          Swal.fire({
+            icon: 'error',
+            title: 'No se pudo generar la preferencia de pago',
+          });
+          return;
+        }
+
+        if (!preference?.id || !preference?.external_reference) {
+          Swal.fire({ icon: 'error', title: 'Preferencia de pago inválida' });
+          return;
+        }
+
+        const preferenceId = preference.id;
+        this.externalReference = preference.external_reference;
+
+        // 3️⃣ Inicializar MercadoPago con Payment Brick
+        let mp;
+        try {
+          mp = new (window as any).MercadoPago(
+            'TEST-b900bea8-3d09-485b-955d-7ab2d6551ac0',
+            { locale: 'es-AR' }
+          );
+        } catch (err) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Error al inicializar Mercado Pago',
+          });
+          return;
+        }
+
+        const bricksBuilder = mp.bricks();
+        try {
+          await bricksBuilder.create('wallet', 'wallet_container', {
+            initialization: { preferenceId },
+            customization: {
+              paymentMethods: {
+                ticket: 'all', // permite pagos con ticket
+                bankTransfer: 'all',
+                creditCard: 'all',
+              },
+            },
+            callbacks: {
+              onReady: () => console.log('Payment Brick listo'),
+              onSubmit: async () => {
+                const pagoValido: any = await this.mpService
+                  .validarPago(undefined, this.externalReference)
+                  .toPromise();
+
+                console.log('Resultado validación pago:', pagoValido);
+
+                if (!pagoValido?.approved) {
+                  Swal.fire({
+                    icon: 'info',
+                    title: 'Pago pendiente',
+                    text: 'El ticket se generará una vez confirmado el pago.',
+                  });
+                  return;
+                }
+
+                // 4️⃣ Crear ticket si pago aprobado
+                const ticket: any = {
+                  idFormasPago: (
+                    this.formaPagoForm.value.formaPago as FormaPago
+                  )?.id,
+                  fechaEmision: new Date(),
+                  idUsuario: 1,
+                  total,
+                  idEstado: 2,
+                  precioUnitario,
+                  emailUsuario,
+                };
+
+                try {
+                  const ticketCreado: any = await this.ticketService
+                    .postTicket(ticket)
+                    .toPromise();
+                  console.log('Ticket creado:', ticketCreado);
+
+                  const detalles = [];
+                  const partidoSeleccionado =
+                    this.partidoForm.value.partido?.id;
+
+                  for (let i = 0; i < cantidadSolicitada; i++) {
+                    const pasajeroForm = this.pasajerosFormArray.at(i);
+                    const detalle: any = {
+                      idTicket: ticketCreado.resultado.id,
+                      idTransporte: unidadSeleccionada?.transporteId,
+                      precio: precioUnitario,
+                      total: precioUnitario,
+                      cantidad: 1,
+                      idAsiento: 10,
+                      idPartido: partidoSeleccionado,
+                      grupoSanguineo: pasajeroForm.get('grupoSanguineo')?.value,
+                      dni: pasajeroForm.get('dni')?.value,
+                    };
+                    detalles.push(detalle);
+                  }
+
+                  for (let i = 0; i < detalles.length; i++) {
+                    const detalleCreado: any = await this.detalleTicketService
+                      .postDetalleTicket(detalles[i])
+                      .toPromise();
+                    const archivos: File[] =
+                      this.pasajerosFormArray.at(i).get('archivos')?.value ||
+                      [];
+                    if (archivos.length > 0) {
+                      await this.crearDetalleYSubirArchivos(
+                        detalleCreado.resultado.id,
+                        archivos
+                      );
+                    }
+                  }
+
+                  this.openSnackBar();
+                  this.enviarEmail();
+                  this.router.navigate(['dashboard']);
+                } catch (error) {
+                  Swal.fire({
+                    icon: 'error',
+                    title: 'Error al guardar la compra',
+                  });
+                }
+              },
+              onError: (err: any) => {
+                console.error(err);
+                Swal.fire({ icon: 'error', title: 'Error en el pago' });
+              },
+            },
+          });
+        } catch (err) {
+          Swal.fire({ icon: 'error', title: 'No se pudo inicializar el pago' });
+        }
+      },
+    });
+  }
+
+  openSnackBar() {
+    this._snackBar.open('¡Compra realizada con éxito!', '', {
+      duration: 2000,
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.suscripcion.unsubscribe();
+  }
+
+  async enviarEmail() {
+    try {
+      const response = await emailjs.send(
+        'service_7r3m5ch',
+        'template_lw8p27w',
+        {
+          from_name: 'Ruta Pirata',
+          reply_to: 'Comprador',
+          images_to: this.imagen,
+        },
+        '2c_9IHda4Wwugmk7t'
+      );
+
+      console.log('Email enviado con éxito:', response);
+    } catch (error) {
+      console.error('Error al enviar el correo electrónico:', error);
+    }
+  }
+
+  crearFormularioPasajeros(): any {
+    return this._formBuilder.group({
+      dni: ['', Validators.required],
+      grupoSanguineo: ['', Validators.required],
+      archivos: [[]], // ← Agregá este control
+    });
+  }
+
+  crearDetalleYSubirArchivos(idDetalleTicket: number, archivos: File[]) {
+    if (archivos.length === 0) return;
+
+    this.adjuntoService
+      .subirArchivosPorDetalle(idDetalleTicket, archivos)
+      .subscribe({
+        next: () => {
+          console.log(`Archivos subidos para el detalle ${idDetalleTicket}`);
+        },
+        error: (err) => {
+          console.error('Error al subir archivos:', err);
+        },
+      });
+  }
+
+  onFileSelected(event: Event, index: number) {
+    const input = event.target as HTMLInputElement;
+    if (!input.files) return;
+
+    const archivos = Array.from(input.files); // Convertir FileList a Array<File>
+
+    const pasajeroForm = this.pasajerosFormArray.at(index);
+    if (pasajeroForm) {
+      pasajeroForm.get('archivos')?.setValue(archivos);
+      pasajeroForm.get('archivos')?.markAsDirty();
+    }
+  }
+
+  pagar() {
+    const req: PreferenciaRequest = {
+      title: 'Compra Traffics / Colectivo',
+      quantity: 1,
+      price: this.montoTotalTodo, // ahora correcto, porque es un solo ítem total
+    };
+
+    // Llamamos al backend para generar la preferencia
+    this.mpService.crearPreferencia(req).subscribe((response: any) => {
+      const mp = new MercadoPago('TEST-b900bea8-3d09-485b-955d-7ab2d6551ac0', {
+        locale: 'es-AR',
+      });
+
+      mp.bricks().create('wallet', 'wallet_container', {
+        initialization: { preferenceId: response.id },
+      });
+
+      // Alternativa: redirigir directamente al checkout
+      // window.location.href = response.init_point;
+    });
+  }
+}
+----------------------------------------
+finalizarCompra() {
+    console.log(this.usuarioSuscripto);
+    if (this.usuarioSuscripto === 'True') {
+      const emailUsuario = this.formularioEmail.value.email;
+      const unidadSeleccionada = this.unidadForm.value.unidadSeleccionada;
+      const idTransporte = unidadSeleccionada?.transporteId;
+      const cantidadSolicitada = Number(
+        this.cantidadPersonasForm.value.cantidadPersonas
+      );
+      // this.montoSuscripcion = 2000;
+      this.transporteService.getAsientosDisponibles(idTransporte).subscribe({
+        next: (res) => {
+          const disponibles = res.disponibles;
+
+          if (cantidadSolicitada > disponibles) {
+            Swal.fire({
+              icon: 'error',
+              title: 'Asientos insuficientes',
+              text: `Solo quedan ${disponibles} asientos disponibles.`,
+            });
+            return;
+          }
+
+          const cantidad = Number(
+            this.cantidadPersonasForm.value.cantidadPersonas
+          );
+          const precioUnitario = this.precioBoleto;
+          const total =
+            cantidad * precioUnitario +
+            this.precioBoleto +
+            this.montoSuscripcion;
+          this.montoTotalTodo = total;
+          console.log('this.montoTotalTodo', this.montoTotalTodo);
+
+          const ticket: any = {
+            idFormasPago: (this.formaPagoForm.value.formaPago as FormaPago)?.id,
+            fechaEmision: new Date(),
+            idUsuario: 1, // ← Ajustá según cómo manejes usuarios
+            total: total,
+            idEstado: 1, // ← Estado inicial del ticket
+            precioUnitario: precioUnitario,
+            emailUsuario: emailUsuario,
+          };
+          console.log('ticket ticket', ticket);
+
+          this.ticketService.postTicket(ticket).subscribe({
+            next: (ticketCreado: any) => {
+              console.log('ticketCreado ticketCreado', ticketCreado);
+              const detalles = [];
+              const unidadSeleccionada =
+                this.unidadForm.value.unidadSeleccionada;
+              const partidoSeleccionado = this.partidoForm.value.partido?.id;
+              console.log('Unidad seleccionada:', unidadSeleccionada);
+              console.log('ID transporte:', unidadSeleccionada?.transporteId);
+              console.log('ID del partido seleccionado:', partidoSeleccionado);
+
+              for (let i = 0; i < cantidad; i++) {
+                const pasajeroForm = this.pasajerosFormArray.at(i);
+                const detalle: any = {
+                  idTicket: ticketCreado.resultado.id,
+                  idTransporte: unidadSeleccionada?.transporteId,
+                  precio: precioUnitario, //esta guardando mal el precio
+                  total: precioUnitario,
+                  cantidad: 1,
+                  idAsiento: 10, // ← Si querés manejar asientos, ajustá
+                  idPartido: this.partidoForm.value.partido?.id,
+                  grupoSanguineo: pasajeroForm.get('grupoSanguineo')?.value,
+                  dni: pasajeroForm.get('dni')?.value,
+                  // estado: true,
+                };
+                console.log('detalle detalle detalle', detalle);
+                detalles.push(detalle);
+              }
+
+              detalles.forEach((dt: any, i: number) => {
+                this.detalleTicketService.postDetalleTicket(dt).subscribe({
+                  next: (detalleCreado: any) => {
+                    console.log('Detalle creado', detalleCreado);
+                    const idDetalleTicket = detalleCreado.resultado.id;
+                    const pasajeroForm = this.pasajerosFormArray.at(i);
+                    const archivos: File[] =
+                      pasajeroForm?.get('archivos')?.value || [];
+
+                    if (archivos.length > 0) {
+                      this.crearDetalleYSubirArchivos(
+                        idDetalleTicket,
+                        archivos
+                      );
+                    }
+                  },
+                  error: (e) => console.error('Error al crear detalle', e),
+                });
+              });
+              this.openSnackBar();
+              this.enviarEmail();
+              this.iniciarPago();
+              this.router.navigate(['dashboard']);
+            },
+            error: (e) => {
+              console.error('Error al crear ticket', e);
+              alert('Error al finalizar la compra');
+            },
+          });
+        },
+        error: () => {},
+      });
+    } else {
+      const emailUsuario = this.formularioEmail.value.email;
+      const unidadSeleccionada = this.unidadForm.value.unidadSeleccionada;
+      const idTransporte = unidadSeleccionada?.transporteId;
+      // this.montoSuscripcion = 10000;
+      const cantidadSolicitada = Number(
+        this.cantidadPersonasForm.value.cantidadPersonas
+      );
+      this.transporteService.getAsientosDisponibles(idTransporte).subscribe({
+        next: (res) => {
+          const disponibles = res.disponibles;
+
+          if (cantidadSolicitada > disponibles) {
+            Swal.fire({
+              icon: 'error',
+              title: 'Asientos insuficientes',
+              text: `Solo quedan ${disponibles} asientos disponibles.`,
+            });
+            return;
+          }
+
+          const cantidad = Number(
+            this.cantidadPersonasForm.value.cantidadPersonas
+          );
+          const precioUnitario = this.precioBoleto;
+
+          const total =
+            cantidad * precioUnitario +
+            this.precioBoleto +
+            this.montoSuscripcion;
+          this.montoTotalTodo = total;
+          this.totalMontoMercadoPago = this.montoTotalTodo;
+          const ticket: any = {
+            idFormasPago: (this.formaPagoForm.value.formaPago as FormaPago)?.id,
+            fechaEmision: new Date(),
+            idUsuario: 1, // ← Ajustá según cómo manejes usuarios
+            total: total,
+            idEstado: 1, // ← Estado inicial del ticket
+            precioUnitario: precioUnitario,
+            emailUsuario: emailUsuario,
+          };
+          console.log('ticket ticket', ticket);
+
+          this.ticketService.postTicket(ticket).subscribe({
+            next: (ticketCreado: any) => {
+              console.log('ticketCreado ticketCreado', ticketCreado);
+              const detalles = [];
+              const unidadSeleccionada =
+                this.unidadForm.value.unidadSeleccionada;
+              const partidoSeleccionado = this.partidoForm.value.partido?.id;
+              console.log('Unidad seleccionada:', unidadSeleccionada);
+              console.log('ID transporte:', unidadSeleccionada?.transporteId);
+              console.log('ID del partido seleccionado:', partidoSeleccionado);
+
+              for (let i = 0; i < cantidad; i++) {
+                const pasajeroForm = this.pasajerosFormArray.at(i);
+                const detalle: any = {
+                  idTicket: ticketCreado.resultado.id,
+                  idTransporte: unidadSeleccionada?.transporteId,
+                  precio: precioUnitario, //esta guardando mal el precio
+                  total: precioUnitario,
+                  cantidad: 1,
+                  idAsiento: 10, // ← Si querés manejar asientos, ajustá
+                  idPartido: this.partidoForm.value.partido?.id,
+                  grupoSanguineo: pasajeroForm.get('grupoSanguineo')?.value,
+                  dni: pasajeroForm.get('dni')?.value,
+                  // estado: true,
+                };
+                console.log('detalle detalle detalle', detalle);
+                detalles.push(detalle);
+              }
+
+              detalles.forEach((dt: any, i: number) => {
+                this.detalleTicketService.postDetalleTicket(dt).subscribe({
+                  next: (detalleCreado: any) => {
+                    console.log('Detalle creado', detalleCreado);
+                    const idDetalleTicket = detalleCreado.resultado.id;
+                    const pasajeroForm = this.pasajerosFormArray.at(i);
+                    const archivos: File[] =
+                      pasajeroForm?.get('archivos')?.value || [];
+
+                    if (archivos.length > 0) {
+                      this.crearDetalleYSubirArchivos(
+                        idDetalleTicket,
+                        archivos
+                      );
+                    }
+                  },
+                  error: (e) => console.error('Error al crear detalle', e),
+                });
+              });
+              this.openSnackBar();
+              this.enviarEmail();
+              this.iniciarPago();
+              this.router.navigate(['dashboard']);
+            },
+            error: (e) => {
+              console.error('Error al crear ticket', e);
+              alert('Error al finalizar la compra');
+            },
+          });
+        },
+        error: () => {},
+      });
+    }
+  } */
+---------------------------------
+// async finalizarCompra() {
+  //   console.log(this.usuarioSuscripto);
+  //   const emailUsuario = this.formularioEmail.value.email;
+  //   const unidadSeleccionada = this.unidadForm.value.unidadSeleccionada;
+  //   const idTransporte = unidadSeleccionada?.transporteId;
+  //   const cantidadSolicitada = Number(
+  //     this.cantidadPersonasForm.value.cantidadPersonas
+  //   );
+  //   const cantidad = cantidadSolicitada;
+  //   const precioUnitario = this.precioBoleto;
+  //   const total =
+  //     cantidad * precioUnitario + this.precioBoleto + this.montoSuscripcion;
+  //   this.montoTotalTodo = total;
+  //   console.log('this.montoTotalTodo', this.montoTotalTodo);
+
+  //   // Primero verifico disponibilidad
+  //   this.transporteService.getAsientosDisponibles(idTransporte).subscribe({
+  //     next: async (res) => {
+  //       const disponibles = res.disponibles;
+
+  //       if (cantidadSolicitada > disponibles) {
+  //         Swal.fire({
+  //           icon: 'error',
+  //           title: 'Asientos insuficientes',
+  //           text: `Solo quedan ${disponibles} asientos disponibles.`,
+  //         });
+  //         return;
+  //       }
+  //       const req: PreferenciaRequest = {
+  //         title: 'Compra Traffics / Colectivo',
+  //         quantity: 1,
+  //         price: this.montoTotalTodo, // ahora correcto, porque es un solo ítem total
+  //       };
+  //       // ✅ Crear preferencia en backend para Mercado Pago
+  //       const preference = await this.mpService
+  //         .crearPreferencia(req)
+  //         .toPromise(); // debe devolver { id: preferenceId }
+  //       if (!preference || !preference.id) {
+  //         Swal.fire({
+  //           icon: 'error',
+  //           title: 'No se pudo generar la preferencia de pago',
+  //         });
+  //         return;
+  //       }
+  //       const preferenceId = preference.id;
+  //       const mp = new (window as any).MercadoPago(
+  //         'TEST-b900bea8-3d09-485b-955d-7ab2d6551ac0', // reemplazá con tu key
+  //         { locale: 'es-AR' }
+  //       );
+  //       const bricksBuilder = mp.bricks();
+
+  //       await bricksBuilder.create('wallet', 'wallet_container', {
+  //         initialization: { preferenceId },
+  //         callbacks: {
+  //           onReady: () => console.log('Bricks listo'),
+  //           onError: (err: any) => {
+  //             console.error('Error Mercado Pago:', err);
+  //             Swal.fire({ icon: 'error', title: 'Error en el pago' });
+  //           },
+  //           onSubmit: async (data: any) => {
+  //             console.log('Pago completado:', data);
+
+  //             // Solo si el pago fue exitoso, guardo ticket y detalles
+  //             const ticket: any = {
+  //               idFormasPago: (this.formaPagoForm.value.formaPago as FormaPago)
+  //                 ?.id,
+  //               fechaEmision: new Date(),
+  //               idUsuario: 1,
+  //               total: total,
+  //               idEstado: 2, // pagado
+  //               precioUnitario: precioUnitario,
+  //               emailUsuario: emailUsuario,
+  //             };
+
+  //             try {
+  //               const ticketCreado: any = await this.ticketService
+  //                 .postTicket(ticket)
+  //                 .toPromise();
+  //               const detalles = [];
+  //               const partidoSeleccionado = this.partidoForm.value.partido?.id;
+
+  //               for (let i = 0; i < cantidad; i++) {
+  //                 const pasajeroForm = this.pasajerosFormArray.at(i);
+  //                 const detalle: any = {
+  //                   idTicket: ticketCreado.resultado.id,
+  //                   idTransporte: unidadSeleccionada?.transporteId,
+  //                   precio: precioUnitario,
+  //                   total: precioUnitario,
+  //                   cantidad: 1,
+  //                   idAsiento: 10, // ajustar según asientos
+  //                   idPartido: partidoSeleccionado,
+  //                   grupoSanguineo: pasajeroForm.get('grupoSanguineo')?.value,
+  //                   dni: pasajeroForm.get('dni')?.value,
+  //                 };
+  //                 detalles.push(detalle);
+  //               }
+
+  //               for (let i = 0; i < detalles.length; i++) {
+  //                 const detalleCreado: any = await this.detalleTicketService
+  //                   .postDetalleTicket(detalles[i])
+  //                   .toPromise();
+
+  //                 const archivos: File[] =
+  //                   this.pasajerosFormArray.at(i).get('archivos')?.value || [];
+
+  //                 if (archivos.length > 0) {
+  //                   await this.crearDetalleYSubirArchivos(
+  //                     detalleCreado.resultado.id,
+  //                     archivos
+  //                   );
+  //                 }
+  //               }
+
+  //               this.openSnackBar();
+  //               this.enviarEmail();
+  //               this.router.navigate(['dashboard']);
+  //             } catch (error) {
+  //               console.error('Error al crear ticket o detalles', error);
+  //               Swal.fire({
+  //                 icon: 'error',
+  //                 title: 'Error al guardar la compra',
+  //               });
+  //             }
+  //           },
+  //         },
+  //       });
+  //     },
+  //     error: (e) => {
+  //       console.error('Error al verificar asientos', e);
+  //     },
+  //   });
+  // }
+--------------------------------------- ultimo codigo de mercado pago
+import Swal from 'sweetalert2';
+import emailjs, { EmailJSResponseStatus } from '@emailjs/browser';
+import {
+  AfterViewInit,
+  Component,
+  inject,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+  viewChild,
+} from '@angular/core';
+import {
+  FormBuilder,
+  Validators,
+  FormsModule,
+  ReactiveFormsModule,
+  FormControl,
+  FormGroup,
+} from '@angular/forms';
+import { MatInputModule } from '@angular/material/input';
+import { MatRadioModule } from '@angular/material/radio';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatStepper, MatStepperModule } from '@angular/material/stepper';
+import { MatSelectModule } from '@angular/material/select';
+import { FormaPago } from '../../Interfaces/forma-pago';
+import { FormaPagoService } from '../../Services/forma-pago.service';
+import { Subscription } from 'rxjs';
+import { NgFor, NgIf } from '@angular/common';
+import { TransporteService } from '../../Services/transporte.service';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { PartidoService } from '../../Services/partido.service';
+import { Partido } from '../../Interfaces/partido';
+import { Transporte } from '../../Interfaces/transporte';
+import { TicketService } from '../../Services/ticket.service';
+import { DetalleTicketService } from '../../Services/detalle-ticket.service';
+import { formatDate } from '@angular/common';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { ArchivosAdjuntosService } from '../../Services/archivos-adjuntos.service';
+import { HttpClient } from '@angular/common/http';
+// import { loadMercadoPago } from "@mercadopago/sdk-js";
+import { PagoComponent } from '../MercadoPago/pago/pago.component';
+import {
+  MercadoPagoService,
+  PreferenciaRequest,
+  PreferenciaResponse,
+} from '../../Services/mercado-pago.service';
+
+declare var MercadoPago: any;
+@Component({
+  selector: 'app-proceso-compra',
+  imports: [
+    MatButtonModule,
+    MatStepperModule,
+    FormsModule,
+    MatRadioModule,
+    NgFor,
+    NgIf,
+    ReactiveFormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    RouterModule,
+    MatCheckboxModule,
+    PagoComponent,
+    MatCardModule,
+  ],
+  templateUrl: './proceso-compra.component.html',
+  styleUrl: './proceso-compra.component.css',
+})
+export class ProcesoCompraComponent
+  implements OnInit, OnDestroy, AfterViewInit
+{
+  private suscripcion = new Subscription();
+  private _formBuilder = inject(FormBuilder);
+
+  partidoForm = this._formBuilder.group({
+    partido: this._formBuilder.control<Partido | null>(
+      null,
+      Validators.required
+    ),
+  });
+
+  tipoTransporteForm = this._formBuilder.group({
+    tipoTransporte: ['', Validators.required],
+  });
+
+  formaPagoForm = this._formBuilder.group({
+    formaPago: this._formBuilder.control<FormaPago | null>(
+      null,
+      Validators.required
+    ),
+  });
+
+  unidadForm = this._formBuilder.group({
+    unidadSeleccionada: this._formBuilder.control<Transporte | null>(
+      null,
+      Validators.required
+    ),
+  });
+
+  cantidadPersonasForm = this._formBuilder.group({
+    cantidadPersonas: ['', Validators.required],
+  });
+
+  isEditable = false;
+  value: any;
+  viewValue: any;
+  lugarXUnidad: any;
+  unidad: any;
+  lugaresUnidadesTotal: any;
+  lugaresDisponibles: any;
+  formasPago: any[] = [];
+  listadoPartidos: any[] = [];
+  listadoTiposTransportes: any[] = [];
+
+  partidoSeleccionado: any;
+  transporteSeleccionado: any;
+  formaPagoSeleccionada: any;
+  unidadTransporteSeleccionada: any;
+
+  // precioBase: number = 40000;
+  // costoTotal: number = this.precioBase;
+  precioBoleto: any;
+
+  cantidadPersonas: any;
+  montoTotalTodo: any;
+  _snackBar = inject(MatSnackBar);
+  @ViewChild('stepper') stepper!: MatStepper;
+  pasajerosFormArray = this._formBuilder.array([]);
+
+  formularioCompleto = this._formBuilder.group({
+    pasajerosFormArray: this.pasajerosFormArray,
+  });
+
+  usuarioSuscripto = localStorage.getItem('suscripto');
+  email = localStorage.getItem('email') || '';
+  // formularioEmail = this._formBuilder.group({
+  //   email: [this.email, Validators.required],
+  // });
+  formularioEmail = this._formBuilder.group({
+    email: ['', Validators.required],
+  });
+
+  imagen = `${window.location.origin}/assets/logo.png`;
+  montoSuscripcion: any;
+  monto2000: number = 2000;
+  monto10000: number = 10000;
+  totalMontoMercadoPago: number = 0;
+  compraId!: string;
+  externalReference: any;
+  constructor(
+    private formaPagoService: FormaPagoService,
+    private transporteService: TransporteService,
+    private partidoService: PartidoService,
+    private ticketService: TicketService,
+    private detalleTicketService: DetalleTicketService,
+    private router: Router,
+    private adjuntoService: ArchivosAdjuntosService,
+    private http: HttpClient,
+    private route: ActivatedRoute,
+    private mpService: MercadoPagoService
+  ) {}
+  ngAfterViewInit(): void {}
+
+  ngOnInit(): void {
+    // Ejemplo: obtener el ID de la compra desde la URL
+    // this.compraId = this.route.snapshot.paramMap.get('id')!;
+
+    // // Llamada a tu backend para obtener los datos de la compra
+    // this.http
+    //   .get<any>(`https://localhost:7045/api/MercadoPago/${this.compraId}`)
+    //   .subscribe((data) => {
+    //     this.totalMontoMercadoPago = data.total; // El backend devuelve el monto total
+    //   });
+
+    if (this.usuarioSuscripto === 'True') {
+      this.montoSuscripcion = 2000;
+    } else {
+      this.montoSuscripcion = 10000;
+    }
+    console.log('this.montoSuscripcion', this.montoSuscripcion);
+
+    this.suscripcion.add(
+      this.partidoService.getPartidos().subscribe({
+        next: (lp: Partido[]) => {
+          console.log(lp);
+
+          this.listadoPartidos = lp.map((p) => ({
+            value: p, // ← guarda el objeto partido completo
+            viewValue: `${formatDate(p.fecha, 'dd/MM/yyyy', 'en-US')}: ${
+              p.equipoLocal
+            } vs ${p.equipoVisitante}`,
+          }));
+        },
+        error: () => {
+          console.error('Error al obtener los partidos');
+        },
+      })
+    );
+
+    this.partidoForm.get('partido')?.valueChanges.subscribe((valor: any) => {
+      this.partidoSeleccionado = `${formatDate(
+        valor.fecha,
+        'dd/MM/yyyy',
+        'en-US'
+      )} | ${valor.equipoLocal} vs ${valor.equipoVisitante}`;
+    });
+
+    this.suscripcion.add(
+      this.transporteService.getTransportes().subscribe({
+        next: (lt: Transporte[]) => {
+          console.log(lt);
+
+          this.listadoTiposTransportes = lt.map((t) => ({
+            value: t, // ← guarda el objeto partido completo
+            viewValue: t.tipoTransporte,
+          }));
+        },
+        error: () => {
+          console.error('Error al obtener los partidos');
+        },
+      })
+    );
+
+    this.tipoTransporteForm
+      .get('tipoTransporte')
+      ?.valueChanges.subscribe((valor: any) => {
+        console.log(valor);
+
+        this.transporteSeleccionado = valor.tipoTransporte;
+        this.precioBoleto = Number(valor.precioBoleto ?? 0);
+      });
+
+    this.suscripcion.add(
+      this.formaPagoService.getFormasPago().subscribe({
+        next: (fp: FormaPago[]) => {
+          this.formasPago = fp.map((f) => ({
+            value: f,
+            viewValue: f.nombre,
+          }));
+        },
+        error: () => {
+          console.error('Error al obtener formas de pago');
+        },
+      })
+    );
+
+    this.formaPagoForm
+      .get('formaPago')
+      ?.valueChanges.subscribe((valor: any) => {
+        this.formaPagoSeleccionada = valor.nombre;
+      });
+
+    this.unidadForm
+      .get('unidadSeleccionada')
+      ?.valueChanges.subscribe((valor: any) => {
+        console.log(valor);
+
+        this.unidadTransporteSeleccionada = valor.unidad;
+      });
+
+    this.cantidadPersonasForm
+      .get('cantidadPersonas')
+      ?.valueChanges.subscribe((valor: any) => {
+        console.log('valor valor valoe', valor);
+        this.cantidadPersonas = valor;
+        this.actualizarMontoTotal();
+
+        this.pasajerosFormArray.clear();
+
+        for (let index = 0; index < valor; index++) {
+          this.pasajerosFormArray.push(this.crearFormularioPasajeros());
+        }
+      });
+
+    if (this.usuarioSuscripto === 'True') {
+      this.formularioEmail.get('email')?.setValue(this.email);
+      this.formularioEmail.get('email')?.disable();
+      return;
+    } else {
+      this.formularioEmail.get('email')?.enable();
+      this.formularioEmail.get('email')?.reset();
+    }
+  }
+
+  onSeleccionTipoTransporte(tipo: any) {
+    const tipoTransporte = tipo.tipoTransporte;
+
+    if (tipoTransporte === 'Traffic') {
+      this.transporteService
+        .getAsientosUnidadesTraffics()
+        .subscribe((res: any) => {
+          console.log('res', res);
+
+          this.lugaresDisponibles =
+            res.resultado?.filter((u: any) => u.disponibles > 0) ?? [];
+          console.log('Lugares disponibles:', this.lugaresDisponibles);
+        });
+    } else if (tipoTransporte === 'Colectivo') {
+      this.transporteService
+        .getAsientosUnidadesColectivos()
+        .subscribe((res: any) => {
+          console.log('res', res);
+          this.lugaresDisponibles =
+            res.resultado?.filter((u: any) => u.disponibles > 0) ?? [];
+        });
+    }
+  }
+
+  actualizarMontoTotal() {
+    // const cantidad =
+    //   Number(this.cantidadPersonasForm.value.cantidadPersonas) || 0;
+    // const precioUnitario = this.precioBase;
+    // const precioBoleto = Number(this.precioBoleto) || 0;
+    // console.log('Cantidad:', this.cantidadPersonas);
+    // console.log('Precio Unitario:', precioUnitario);
+    // console.log('Precio Boleto:', precioBoleto);
+
+    // this.montoTotalTodo =
+    //   precioUnitario * Number(this.cantidadPersonas) + precioBoleto;
+
+    const cantidad =
+      Number(this.cantidadPersonasForm.value.cantidadPersonas) || 0;
+    const precioBoleto = Number(this.precioBoleto) || 0;
+    console.log('Cantidad:', this.cantidadPersonas);
+    console.log('Precio Boleto:', precioBoleto);
+
+    this.montoTotalTodo =
+      precioBoleto * Number(this.cantidadPersonas) + this.montoSuscripcion;
+  }
+
+  async finalizarCompra() {
+    try {
+      // 1. Validar datos del formulario
+      // if (!this.validarFormularios()) {
+      //   Swal.fire({
+      //     icon: 'error',
+      //     title: 'Datos incompletos',
+      //     text: 'Por favor complete todos los campos requeridos.',
+      //   });
+      //   return;
+      // }
+
+      // 2. Obtener datos necesarios
+      const { emailUsuario, idTransporte, cantidad, precioUnitario, total } =
+        this.obtenerDatosCompra();
+      this.montoTotalTodo = total;
+
+      // 3. Verificar disponibilidad de asientos
+      const disponibles = await this.verificarDisponibilidadAsientos(
+        idTransporte,
+        cantidad
+      );
+      if (!disponibles) return;
+
+      // 4. Crear preferencia de pago en Mercado Pago
+      const preferencia = await this.crearPreferenciaPago(total);
+      this.externalReference = preferencia.external_reference;
+
+      // 5. Guardar datos de la compra temporalmente
+      this.guardarCompraTemporal(emailUsuario, total, cantidad, precioUnitario);
+
+      // 6. Redirigir al checkout de Mercado Pago
+      window.location.href = preferencia.init_point;
+    } catch (error: any) {
+      console.error('Error en finalizarCompra:', error);
+      Swal.fire({
+        icon: 'error',
+        title: 'Error al procesar la compra',
+        text: error.message || 'Por favor intente nuevamente más tarde.',
+      });
+    }
+  }
+
+  // Métodos auxiliares:
+
+  private validarFormularios(): boolean {
+    return (
+      this.partidoForm.valid &&
+      this.tipoTransporteForm.valid &&
+      this.formaPagoForm.valid &&
+      this.unidadForm.valid &&
+      this.cantidadPersonasForm.valid &&
+      this.formularioEmail.valid &&
+      this.pasajerosFormArray.valid
+    );
+  }
+
+  private obtenerDatosCompra() {
+    const emailUsuario = this.formularioEmail.value.email!;
+    const unidadSeleccionada = this.unidadForm.value.unidadSeleccionada!;
+    const idTransporte = unidadSeleccionada.transporteId;
+    const cantidad = Number(this.cantidadPersonasForm.value.cantidadPersonas);
+    const precioUnitario = this.precioBoleto;
+    const total = cantidad * precioUnitario + this.montoSuscripcion;
+
+    return { emailUsuario, idTransporte, cantidad, precioUnitario, total };
+  }
+
+  private async verificarDisponibilidadAsientos(
+    idTransporte: number,
+    cantidadSolicitada: number
+  ): Promise<boolean> {
+    try {
+      const res = await this.transporteService
+        .getAsientosDisponibles(idTransporte)
+        .toPromise();
+
+      // Verificar si la respuesta es válida
+      if (!res || typeof res.disponibles !== 'number') {
+        Swal.fire({
+          icon: 'error',
+          title: 'Error de disponibilidad',
+          text: 'No se pudo verificar la disponibilidad de asientos. Por favor intente nuevamente.',
+        });
+        return false;
+      }
+
+      if (cantidadSolicitada > res.disponibles) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Asientos insuficientes',
+          text: `Solo quedan ${res.disponibles} asientos disponibles.`,
+        });
+        return false;
+      }
+
+      return true;
+    } catch (error) {
+      console.error('Error al verificar disponibilidad:', error);
+      Swal.fire({
+        icon: 'error',
+        title: 'Error de conexión',
+        text: 'No se pudo conectar con el servidor para verificar disponibilidad.',
+      });
+      return false;
+    }
+  }
+
+  private async crearPreferenciaPago(
+    total: number
+  ): Promise<PreferenciaResponse> {
+    const req: PreferenciaRequest = {
+      title: 'Compra Traffics / Colectivo',
+      quantity: 1,
+      price: total,
+    };
+
+    try {
+      const response = await this.mpService.crearPreferencia(req).toPromise();
+      if (!response?.id || !response?.external_reference) {
+        throw new Error('No se pudo crear la preferencia de pago');
+      }
+      return response;
+    } catch (error) {
+      console.error('Error al crear preferencia:', error);
+      throw new Error('Error al iniciar el proceso de pago');
+    }
+  }
+
+  private guardarCompraTemporal(
+    emailUsuario: string,
+    total: number,
+    cantidad: number,
+    precioUnitario: number
+  ) {
+    const compraTemporal = {
+      email: emailUsuario,
+      total,
+      cantidad,
+      precioUnitario,
+      partido: this.partidoForm.value.partido,
+      transporte: this.unidadForm.value.unidadSeleccionada,
+      pasajeros: this.pasajerosFormArray.value,
+      fecha: new Date().toISOString(),
+      externalReference: this.externalReference,
+    };
+
+    localStorage.setItem('compraPendiente', JSON.stringify(compraTemporal));
+  }
+  // ----------------------------------------------------------------------------
+
+  openSnackBar() {
+    this._snackBar.open('¡Compra realizada con éxito!', '', {
+      duration: 2000,
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.suscripcion.unsubscribe();
+  }
+
+  async enviarEmail() {
+    try {
+      const response = await emailjs.send(
+        'service_7r3m5ch',
+        'template_lw8p27w',
+        {
+          from_name: 'Ruta Pirata',
+          reply_to: 'Comprador',
+          images_to: this.imagen,
+        },
+        '2c_9IHda4Wwugmk7t'
+      );
+
+      console.log('Email enviado con éxito:', response);
+    } catch (error) {
+      console.error('Error al enviar el correo electrónico:', error);
+    }
+  }
+
+  crearFormularioPasajeros(): any {
+    return this._formBuilder.group({
+      dni: ['', Validators.required],
+      grupoSanguineo: ['', Validators.required],
+      archivos: [[]], // ← Agregá este control
+    });
+  }
+
+  crearDetalleYSubirArchivos(idDetalleTicket: number, archivos: File[]) {
+    if (archivos.length === 0) return;
+
+    this.adjuntoService
+      .subirArchivosPorDetalle(idDetalleTicket, archivos)
+      .subscribe({
+        next: () => {
+          console.log(`Archivos subidos para el detalle ${idDetalleTicket}`);
+        },
+        error: (err) => {
+          console.error('Error al subir archivos:', err);
+        },
+      });
+  }
+
+  onFileSelected(event: Event, index: number) {
+    const input = event.target as HTMLInputElement;
+    if (!input.files) return;
+
+    const archivos = Array.from(input.files); // Convertir FileList a Array<File>
+
+    const pasajeroForm = this.pasajerosFormArray.at(index);
+    if (pasajeroForm) {
+      pasajeroForm.get('archivos')?.setValue(archivos);
+      pasajeroForm.get('archivos')?.markAsDirty();
+    }
+  }
+
+  pagar() {
+    const req: PreferenciaRequest = {
+      title: 'Compra Traffics / Colectivo',
+      quantity: 1,
+      price: this.montoTotalTodo, // ahora correcto, porque es un solo ítem total
+    };
+
+    // Llamamos al backend para generar la preferencia
+    this.mpService.crearPreferencia(req).subscribe((response: any) => {
+      const mp = new MercadoPago('TEST-b900bea8-3d09-485b-955d-7ab2d6551ac0', {
+        locale: 'es-AR',
+      });
+
+      mp.bricks().create('wallet', 'wallet_container', {
+        initialization: { preferenceId: response.id },
+      });
+
+      // Alternativa: redirigir directamente al checkout
+      // window.location.href = response.init_point;
+    });
+  }
+}

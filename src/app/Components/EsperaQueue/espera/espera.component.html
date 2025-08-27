@@ -1,0 +1,7 @@
+<div class="queue-container">
+  <h2>Cola de espera</h2>
+  <p *ngIf="status !== 'Active' && status !== ''">Estado: {{ status }}</p>
+  <p *ngIf="status === 'Waiting'">Tu posición: {{ position }}</p>
+  <p *ngIf="status === 'Active'">¡Es tu turno! Redirigiendo a la compra...</p>
+  <p *ngIf="status.startsWith('Error')">{{ status }}</p>
+</div>

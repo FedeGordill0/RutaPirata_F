@@ -1,0 +1,67 @@
+<div>
+  <div style="display:flex;flex-direction:column;justify-content:center;align-items:center">
+    <img src="assets/logo.png" alt="Belgrano Logo" class="logo">
+
+  </div>
+  <div class="sorteos-wrapper">
+    <br>
+    <div class="partidos-container">
+      <section class="tarjeta-partido">
+        <div class="partido-header">
+          <h2>TRIMESTRAL</h2>
+          <h2>$8.500</h2>
+        </div>
+
+        <div class="boton-wrapper">
+          <button class="boton-compra">Suscribirse</button>
+        </div>
+      </section>
+
+      <section class="tarjeta-partido sorteo-categoria">
+        <div class="partido-header">
+          <h2>SEMESTRAL</h2>
+          <h2>$17.300</h2>
+        </div>
+
+        <div class="boton-wrapper">
+          <button class="boton-compra">Suscribirse</button>
+        </div>
+      </section>
+    </div>
+
+  </div>
+
+  <section class="beneficios-container">
+    <h1>Si te suscribís, disfrutás de estos beneficios</h1>
+    <div class="beneficios-grid">
+      <div class="card-row">
+        <div class="card">
+          <img style="margin-bottom: 5px;" src="assets/discount.png" alt="Descuentos" width="90px" height="90px" />
+          <p><strong>Descuentos exclusivos</strong> <br> en todas nuestras tiendas asociadas.</p>
+        </div>
+        <div class="card">
+          <img style="margin-bottom: 5px;" src="assets/bus.png" alt="Descuentos" width="90px" height="90px" />
+          <p><strong>Ahorro en tus viajes</strong> <br> pagás menos por cada boleto.</p>
+        </div>
+        <div class="card">
+          <img style="margin-bottom: 5px;" src="assets/compra.png" alt="Descuentos" width="90px" height="90px" />
+          <p><strong>Compra prioritaria</strong> <br> accedé primero a los boletos antes que el resto.</p>
+        </div>
+        <div class="card">
+          <img style="margin-bottom: 5px;" src="assets/sorteos.png" alt="Descuentos" width="90px" height="90px" />
+          <p><strong>Participación automática</strong> <br> en sorteos mensuales con premios increíbles.</p>
+        </div>
+        <div class="card">
+          <img style="margin-bottom: 5px;" src="assets/promo.png" alt="Descuentos" width="90px" height="90px" />
+          <p><strong>Acceso a promociones especiales</strong> <br> solo para suscriptores.</p>
+        </div>
+      </div>
+    </div>
+    <div class="acciones-suscripcion">
+      <button class="btn-volver" [routerLink]="['/dashboard']">Volver</button>
+    </div>
+
+
+  </section>
+</div>
+<app-footer></app-footer>

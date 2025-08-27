@@ -1,0 +1,7 @@
+<h1>Traffics</h1>
+<ul *ngFor="let l of lugaresUnidadesTotal">
+  <li type="none" *ngIf="l.disponibles !== 0">Unidad {{l.unidad}} | Lugares Totales: {{l.cantidadAsientos}} | Lugares
+    Disponibles:
+    {{l.disponibles}}"<button>Abonar</button> <!--// ==> continuar compra --></li>
+
+</ul>

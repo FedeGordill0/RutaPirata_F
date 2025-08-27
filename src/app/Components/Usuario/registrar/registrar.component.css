@@ -1,0 +1,95 @@
+.background {
+  background-color: black;
+  min-height: 100vh; /* Toda la altura visible */
+  width: 100%; /* Ocupa todo el ancho */
+  display: flex;
+  justify-content: center; /* Centrado horizontal */
+  align-items: center; /* Centrado vertical si querés */
+}
+
+.overlay-content {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  background-color: rgba(255, 255, 255, 0.92);
+  padding: 5rem;
+  text-align: center;
+  border-radius: 1rem;
+}
+.bg-container {
+  background: radial-gradient(
+    circle at top center,
+    rgba(0, 32, 91, 0.85),
+    #000814
+  ); /* Azul oscuro a negro */
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.login-box {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  border-radius: 8px;
+  padding: 40px;
+  max-width: 360px;
+  width: 100%;
+  text-align: center;
+  color: white;
+}
+
+.logo {
+  height: 60px;
+  margin-bottom: 20px;
+}
+
+h1 {
+  margin-bottom: 20px;
+  font-weight: 400;
+}
+
+mat-form-field {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.mat-form-field-outline {
+  color: white;
+}
+.mat-form-field-outline-start,
+.mat-form-field-outline-end {
+  color: white;
+}
+
+input.mat-input-element {
+  color: white;
+}
+
+.mat-form-field-label {
+  color: white;
+}
+
+button[color="primary"] {
+  width: 100%;
+  margin-top: 16px;
+}
+
+button[color="primary"]:hover {
+  background-color: #0056b3;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  color: white;
+  margin-top: 16px;
+  cursor: pointer;
+}
+
+.link-btn:hover {
+  text-decoration: underline;
+}

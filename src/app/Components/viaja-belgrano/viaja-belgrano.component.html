@@ -1,0 +1,83 @@
+<div style="display: flex;margin-top: 15px;">
+  <div class="grilla">
+
+
+    <div class="partidos-container">
+      <!-- Primera tarjeta -->
+      <div class="tarjeta-partido">
+        <div class="partido-header">
+          <h1>ANTERIOR</h1>
+          <h4>TORNEO CLAUSURA</h4>
+        </div>
+        <div class="partido-cuerpo">
+          <div class="equipo">
+            <img src="https://tmssl.akamaized.net//images/wappen/big/12179.png?lm=1658260209" />
+            <p>Ind. Rivadavia</p>
+          </div>
+          <div class="resultado">0 - 1</div>
+          <div class="equipo">
+            <img src="https://belgrano.com.ar/wp-content/themes/ed-theme-child/assets/images/develop/belgrano.png" />
+            <p>Belgrano</p>
+          </div>
+        </div>
+        <p class="detalle">vie 25/07/2025 - A confirmar / Visitante</p>
+      </div>
+
+      <!-- Segunda tarjeta -->
+      <div class="tarjeta-partido">
+        <div class="partido-header">
+          <h1>PRÓXIMO</h1>
+          <h4>TORNEO CLAUSURA</h4>
+        </div>
+        <div class="partido-cuerpo">
+          <div class="equipo">
+            <img src="https://belgrano.com.ar/wp-content/themes/ed-theme-child/assets/images/develop/belgrano.png" />
+            <p>Belgrano</p>
+          </div>
+          <div class="resultado">- - -</div>
+          <div class="equipo">
+            <img src="https://tmssl.akamaized.net//images/wappen/big/830.png?lm=1412763415" />
+            <p>Banfield</p>
+          </div>
+        </div>
+        <p class="detalle">sáb 09/08/2025 - A confirmar / Visitante</p>
+
+      </div>
+      <div style="display: flex; gap: 10px; justify-content: center;">
+        <button class="boton-compra" [routerLink]="['/compraBoleto']">COMPRAR BOLETOS</button>
+        <button class="boton-compra" [routerLink]="['/dashboard']">VOLVER</button>
+      </div>
+    </div>
+
+
+    <div class="sidebar">
+      <h1 style="cursor:pointer;" [routerLink]="['/sorteos']" class="sidebar-title">Sorteos</h1>
+
+      <div class="sorteo-categoria">
+        <h3 style="text-align: center;">Semanales <br>Todos los viernes</h3>
+        <ul>
+          <li><strong>Tregua:</strong> 1 cena para dos personas</li>
+          <li>1 hamburguesa semanal</li>
+          <li>1 Fernet + 2 cocas</li>
+          <li>1 picada completa</li>
+          <li><strong>Gisela Mondino:</strong> 1 torta</li>
+        </ul>
+      </div>
+
+      <div class="sorteo-categoria">
+        <h3 style="text-align: center;">Mensuales
+          <br>Último viernes del mes
+        </h3>
+        <ul>
+          <li><strong>CLAN:</strong> 1 conjunto deportivo</li>
+          <li><strong>La Hilda:</strong> un mes gratis de agua</li>
+          <li><strong>Mariana Loiacono:</strong> limpieza facial profunda</li>
+        </ul>
+      </div>
+
+
+    </div>
+  </div>
+
+</div>
+<app-footer></app-footer>

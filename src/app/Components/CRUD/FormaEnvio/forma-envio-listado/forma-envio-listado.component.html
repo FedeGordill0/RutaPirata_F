@@ -1,0 +1,8 @@
+<h1>Formas de envío</h1>
+<ul *ngFor="let fe of listadoFormasEnvio">
+  <li>{{fe.descripcion}}</li>
+  <li>{{fe.nombre}}</li>
+  <li>{{fe.precio}}</li>
+  <button [routerLink]="['/modificarFormaEnvio/' + fe.id]">Modificar</button>
+  <app-forma-envio-eliminar [formaEnvio]="fe.id" (onEliminar)="actualizarListado()"></app-forma-envio-eliminar>
+</ul>

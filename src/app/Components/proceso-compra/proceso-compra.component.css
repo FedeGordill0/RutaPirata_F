@@ -1,0 +1,270 @@
+body,
+html {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: "Open Sans", sans-serif;
+  overflow-x: hidden;
+  background-color: black;
+}
+
+.navbar {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  padding: 1rem 2rem;
+  background-color: rgba(0, 0, 0, 0.4);
+  z-index: 2;
+}
+
+.navbar button {
+  color: white;
+  font-weight: bold;
+}
+
+.overlay-content {
+  position: relative;
+  top: 80px;
+  /* left: 105px; */
+  /* transform: translate(-50px, -50px); */
+  background-color: rgba(255, 255, 255, 0.92);
+  padding: 2rem;
+  border-radius: 25px;
+  z-index: 10;
+}
+p,
+h1,
+h4 {
+  color: white;
+}
+.overlay-content > button {
+  font-size: 20px;
+}
+.texto-descriptivo {
+  font-size: 14px;
+  color: #444;
+  margin-bottom: 20px;
+}
+
+.resumen-compra {
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+  border: 1px solid #ddd;
+}
+
+.resumen-compra mat-card-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #222;
+  margin-bottom: 16px;
+}
+
+.detalle-item {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: #555;
+}
+
+.total-final {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #1976d2; /* Color primario de Angular Material */
+  border-top: 1px solid #ddd;
+  padding-top: 12px;
+}
+
+.acciones-compra {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 24px;
+}
+.footer {
+  background-color: #121212;
+  color: #ccc;
+  padding: 2rem 1rem;
+  font-family: "Open Sans", sans-serif;
+  font-size: 14px;
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+}
+
+.footer-content {
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.footer-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-weight: 600;
+  font-size: 1.2rem;
+  color: white;
+}
+
+.footer-logo img {
+  height: 90px;
+  width: 90px;
+}
+
+.footer-nav {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.footer-nav a {
+  color: #ccc;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.footer-nav a:hover {
+  color: #00bfff;
+}
+
+.footer-social {
+  display: flex;
+  gap: 1rem;
+  font-size: 1.5rem;
+}
+
+.footer-social a {
+  color: #ccc;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.footer-social a:hover {
+  color: #00bfff;
+}
+
+.footer-bottom {
+  text-align: center;
+  color: #555;
+}
+
+/* Tablets grandes */
+@media (max-width: 1024px) {
+  .overlay-content {
+    max-width: 95%;
+    padding: 1.5rem;
+    top: 60px;
+  }
+
+  .acciones-compra {
+    gap: 1rem;
+  }
+}
+
+/* Tablets medianos */
+@media (max-width: 768px) {
+  .overlay-content {
+    max-width: 100%;
+    padding: 1.2rem;
+    top: 40px;
+  }
+
+  .overlay-content h1 {
+    font-size: 1.6rem;
+    text-align: center;
+  }
+
+  .acciones-compra {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .resumen-compra {
+    padding: 15px;
+  }
+}
+
+/* Móviles */
+@media (max-width: 480px) {
+  .overlay-content {
+    padding: 1rem;
+    border-radius: 15px;
+    top: 20px;
+  }
+
+  .overlay-content h1 {
+    font-size: 1.3rem;
+    text-align: center;
+  }
+
+  .texto-descriptivo {
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .resumen-compra {
+    font-size: 13px;
+    padding: 10px;
+  }
+
+  .total-final {
+    font-size: 14px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+  }
+
+  .acciones-compra {
+    flex-direction: column;
+    align-items: stretch;
+    margin-top: 15px;
+  }
+
+  .footer {
+    font-size: 12px;
+    padding: 25px;
+  }
+
+  .footer-logo {
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+    font-size: 1.2rem;
+    color: white;
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  .footer-logo img {
+    height: 60px;
+    width: 60px;
+  }
+
+  .footer-content {
+    flex-direction: column;
+    gap: 1rem;
+    text-align: center;
+  }
+
+  .footer-nav {
+    justify-content: center;
+    gap: 0.8rem;
+  }
+
+  .footer-social a img {
+    width: 28px;
+    height: 28px;
+  }
+}

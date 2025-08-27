@@ -1,0 +1,89 @@
+.sorteos-wrapper {
+  text-align: center;
+  padding: 20px;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-content: center;
+  justify-content: center;
+  align-items: center;
+}
+
+.sorteos-title {
+  font-size: 3rem;
+  text-align: center;
+  color: #00bfff;
+}
+
+.tarjeta-partido {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(8px);
+  border-radius: 12px;
+  padding: 40px;
+  height: fit-content;
+  /* width: 225px;*/
+  text-align: center;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+.tarjeta-partido:hover {
+  transform: translateY(-8px) scale(1.02);
+}
+
+.partido-header h2 {
+  font-size: 1.5rem;
+  color: #ffcc00;
+  margin-bottom: 0.2rem;
+}
+
+.partido-header h4 {
+  font-size: 1rem;
+  color: #ccc;
+}
+
+.partido-cuerpo ul {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+}
+
+.partido-cuerpo ul li {
+  padding: 6px 0;
+  border-left: 4px solid #00bfff;
+  padding-left: 10px;
+  transition: all 0.2s ease-in-out;
+}
+
+.partido-cuerpo ul li:hover {
+  color: #fff;
+  transform: translateX(6px);
+}
+
+.boton-wrapper {
+  margin-top: 1.5rem;
+}
+
+.boton-compra {
+  padding: 12px 24px;
+  font-size: 1rem;
+  font-weight: bold;
+  color: white;
+  background: linear-gradient(90deg, #00bfff, #0099cc);
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.5);
+}
+
+.boton-compra:hover {
+  transform: translateY(-3px) scale(1.05);
+  background: linear-gradient(90deg, #0099cc, #00bfff);
+}
+
+.partidos-container {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  flex-wrap: wrap;
+}

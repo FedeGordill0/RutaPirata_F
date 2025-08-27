@@ -1,0 +1,30 @@
+<div class="bg-container">
+  <div class="login-box">
+    <img src="assets/logo.png" alt="Belgrano Logo" class="logo" style="width: 110px; height: 110px;">
+
+    <h1>Iniciar sesión</h1>
+    <form [formGroup]="formulario">
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre</mat-label>
+        <input style="color: white;" s matInput formControlName="nombre">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Clave</mat-label>
+        <input style="color: white;" matInput [type]="hide() ? 'password' : 'text'" formControlName="clave">
+        <button mat-icon-button matSuffix (click)="clickEvent($event)">
+          <mat-icon>{{hide() ? 'visibility_off' : 'visibility'}}</mat-icon>
+        </button>
+      </mat-form-field>
+
+      <button mat-raised-button color="primary" (click)="login()">Ingresar</button>
+    </form>
+
+    <button class="link-btn" [routerLink]="['/reset-password-request']">
+      ¿Has olvidado tu contraseña?
+    </button>
+    <button class="link-btn" [routerLink]="['/registrarUsuario']">
+      ¿Eres nuevo? Registrate
+    </button>
+  </div>
+</div>

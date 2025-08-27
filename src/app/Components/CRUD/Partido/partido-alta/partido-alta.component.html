@@ -1,0 +1,42 @@
+<h1>Insertar Partido</h1>
+<form [formGroup]="formulario">
+
+  <mat-form-field class="example-form-field">
+    <mat-label>Choose a date</mat-label>
+    <input matInput [matDatepicker]="datepicker" formControlName="fecha" />
+    <mat-hint>MM/DD/YYYY</mat-hint>
+    <mat-datepicker-toggle matIconSuffix [for]="datepicker"></mat-datepicker-toggle>
+    <mat-datepicker #datepicker>
+      <mat-datepicker-actions>
+        <button matButton matDatepickerCancel>Cancel</button>
+        <button matButton="elevated" matDatepickerApply>Apply</button>
+      </mat-datepicker-actions>
+    </mat-datepicker>
+  </mat-form-field>
+
+  <!-- <mat-form-field appearance="outline">
+    <mat-label>Fecha</mat-label>
+    <input matInput formControlName="fecha" type="datetime">
+  </mat-form-field> -->
+  <mat-form-field appearance="outline">
+    <mat-label>Equipo Local</mat-label>
+    <input style="color: white;" matInput formControlName="equipoLocal">
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Equipo Visitante</mat-label>
+    <input style="color: white;" matInput formControlName="equipoVisitante">
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Ubicación</mat-label>
+    <input style="color: white;" matInput formControlName="ubicacion">
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Torneo</mat-label>
+    <input style="color: white;" matInput formControlName="torneo">
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Resultado</mat-label>
+    <input style="color: white;" matInput formControlName="resultado">
+  </mat-form-field>
+  <button mat-raised-button color="primary" (click)="insertarPartido()">Crear Partido</button>
+</form>

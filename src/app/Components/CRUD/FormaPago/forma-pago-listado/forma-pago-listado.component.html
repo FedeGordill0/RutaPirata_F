@@ -1,0 +1,8 @@
+<h1>Formas de pago</h1>
+<ul *ngFor="let fp of listadoFormasPago">
+  <li>{{fp.descripcion}}</li>
+  <li>{{fp.nombre}}</li>
+  <li>{{fp.porcentaje}}</li>
+  <button [routerLink]="['/modificarFormaPago/' + fp.id]">Modificar</button>
+  <app-forma-pago-eliminar [formaPago]="fp.id" (onEliminar)="actualizarListado()"></app-forma-pago-eliminar>
+</ul>

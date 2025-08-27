@@ -1,0 +1,606 @@
+<!-- <video class="video-background" src="assets/video.mp4" autoplay muted loop playsinline></video> -->
+<div *ngIf="rolUsuario === 'admin'">
+
+  <div class="video-background"></div>
+
+  <mat-drawer-container class="example-container" style="background-color: black;">
+    <mat-drawer style="background-color: red;width:240px;display: flex;flex-direction: column;" mode="side" opened>
+      <div style="
+        position: absolute;
+  top: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 15px;
+  overflow: hidden;">
+        <div
+          style="display: flex;flex-direction: column; align-items:center;text-align: center;justify-content: center;">
+          <img src="assets/usuario2.png" alt="Logo Belgrano" class="logo-usuario" />
+          <span class="powered-text-user">
+            <button style="
+              font-size: 18px;
+  font-weight: bold;
+  color: white;
+  transition: color 0.2s;
+            " mat-button [matMenuTriggerFor]="menu">{{ nombreUsuario }}</button>
+          </span>
+        </div>
+
+        <br>
+        <div>
+          <button style="font-size: 18px;font-weight: bold;color: white;  transition: color 0.2s;" mat-button
+            [matMenuTriggerFor]="partido">Partidos
+          </button>
+          <button style="font-size: 18px;font-weight: bold;color: white;  transition: color 0.2s;" mat-button
+            [matMenuTriggerFor]="fp">Formas de Pago
+          </button>
+          <!-- <button style="font-size: 18px;font-weight: bold;color: white;  transition: color 0.2s;" mat-button
+          [matMenuTriggerFor]="fe">Formas de Envío
+        </button> -->
+          <button style="font-size: 18px;font-weight: bold;color: white;  transition: color 0.2s;" mat-button
+            [matMenuTriggerFor]="ticket">Ticket
+          </button>
+          <br>
+          <button style="font-size: 18px;font-weight: bold;color: white;  transition: color 0.2s;" mat-button
+            [matMenuTriggerFor]="reportes">Reportes
+          </button>
+        </div>
+        <mat-menu #menu="matMenu">
+          <button mat-menu-item>{{emailSuscripto}}</button>
+          <p mat-menu-item>
+            {{ usuarioSuscripto === 'True' ? 'Suscripto' : 'Sin suscripción' }}
+          </p>
+          <button mat-menu-item (click)="cerrarSesion()">Cerrar sesión</button>
+        </mat-menu>
+
+        <mat-menu #partido="matMenu">
+          <button mat-menu-item [routerLink]="['/listadoPartidos']">Listado de partidos</button>
+          <button mat-menu-item [routerLink]="['/altaPartido']">Insertar partido</button>
+        </mat-menu>
+        <mat-menu #fp="matMenu">
+          <button mat-menu-item [routerLink]="['/listadoFormasPago']">Listado de formas de pago</button>
+          <button mat-menu-item [routerLink]="['/altaFormaPago']">Insertar forma de pago</button>
+        </mat-menu>
+        <!-- <mat-menu #fe="matMenu">
+        <button mat-menu-item [routerLink]="['/listadoFormasEnvio']">Listado de formas de envío</button>
+        <button mat-menu-item [routerLink]="['/altaFormaEnvio']">Insertar forma de envío</button>
+      </mat-menu> -->
+        <mat-menu #ticket="matMenu">
+          <button mat-menu-item>Listado de tickets</button>
+        </mat-menu>
+        <mat-menu #reportes="matMenu">
+          <button mat-menu-item>Ver Reportes</button>
+        </mat-menu>
+      </div>
+    </mat-drawer>
+
+
+    <mat-drawer-content>
+      <div class="titulos">
+        <div class="powered-wrapper">
+          <img src="https://belgrano.com.ar/wp-content/themes/ed-theme-child/assets/images/logo/logo.svg"
+            alt="Logo Belgrano" class="logo-belgrano" />
+          <span class="powered-text">| Powered by <img src="assets/zentrix2.png" class="logo-zentrix" /></span>
+        </div>
+        <h3 class="lema"><strong>La hinchada que te sigue a todos lados</strong></h3>
+      </div>
+
+      <div style="position: relative; bottom:35px;" id="carouselExampleAutoplaying" class="carousel slide"
+        data-bs-ride="carousel" data-bs-interval="3000">
+        <div class="carousel-inner">
+          <div class="carousel-item active">
+            <img src="https://canalshowsport.com.ar/wp-content/uploads/2025/03/4725.jpg" class="d-block w-100" alt="..."
+              width="300px" height="400px">
+          </div>
+          <div class="carousel-item">
+            <img src="https://www.serargentino.com/public/images/2021/03/16161660430-belgrano-ok-773x458.jpg"
+              class="d-block w-100" alt="..." width="300px" height="400px">
+          </div>
+          <div class="carousel-item">
+            <img
+              src="https://www.lavoz.com.ar/resizer/v2/HFW37YZYKVAFHFWKBDVSA72GHA.jpeg?auth=f212e10a33339c84abe79c1dac4e29222b3ebea8e6b8b65c599b3b1801bb4d3a&auth=f212e10a33339c84abe79c1dac4e29222b3ebea8e6b8b65c599b3b1801bb4d3a&quality=75&smart=true&width=980&height=551"
+              class="d-block w-100" alt="..." width="300px" height="400px">
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <div class="info-container">
+        <div class="info-box">
+          <h2>Misión</h2>
+          <p>Simplificar la experiencia de viajar a ver a Belgrano, permitiendo que cada hincha pueda asegurar su lugar
+            desde
+            casa. Al mismo tiempo, fortalecer la comunidad de Ruta Pirata ofreciendo sorteos ilimitados y beneficios
+            exclusivos que potencien la pasión celeste</p>
+        </div>
+        <div class="info-box">
+          <h2>Visión</h2>
+          <p>Consolidarnos como la empresa que acompaña a cada hincha cordobés en su recorrido por las canchas de la
+            provincia, llevando la pasión futbolera a cada rincón y apoyando a los comercios que son parte del folclore
+            popular</p>
+        </div>
+      </div>
+
+      <div class="grilla">
+        <div class="">
+
+        </div>
+
+        <div class="partidos-container">
+          <div class="tarjeta-partido">
+            <div class="partido-header">
+              <h1>ANTERIOR</h1>
+              <h4>TORNEO CLAUSURA</h4>
+            </div>
+            <div class="partido-cuerpo">
+              <div class="equipo">
+                <img src="https://tmssl.akamaized.net//images/wappen/big/12179.png?lm=1658260209" />
+                <p>Ind. Rivadavia</p>
+              </div>
+              <div class="resultado">0 - 1</div>
+              <div class="equipo">
+                <img
+                  src="https://belgrano.com.ar/wp-content/themes/ed-theme-child/assets/images/develop/belgrano.png" />
+                <p>Belgrano</p>
+              </div>
+            </div>
+            <p class="detalle">vie 25/07/2025 - A confirmar / Visitante</p>
+
+            <button class="boton-compra">
+              VER FORMACIÓN
+            </button>
+          </div>
+
+          <div class="tarjeta-partido">
+            <div class="partido-header">
+              <h1>PRÓXIMO</h1>
+              <h4>TORNEO CLAUSURA</h4>
+            </div>
+            <div class="partido-cuerpo">
+              <div class="equipo">
+                <img
+                  src="https://belgrano.com.ar/wp-content/themes/ed-theme-child/assets/images/develop/belgrano.png" />
+                <p>Belgrano</p>
+              </div>
+              <div class="resultado">- - -</div>
+              <div class="equipo">
+                <img src="https://tmssl.akamaized.net//images/wappen/big/830.png?lm=1412763415" />
+                <p>Banfield</p>
+              </div>
+            </div>
+            <p class="detalle">sáb 09/08/2025 - A confirmar / Visitante</p>
+
+
+            <DIV style="display: flex; flex-direction: row;">
+              <button (click)="verificarSuscripcion()" class="boton-compra">
+                VER FORMACIÓN
+              </button>
+              <button class="boton-compra" [routerLink]="['/compraBoleto']">
+                COMPRAR BOLETOS
+              </button>
+            </DIV>
+          </div>
+        </div>
+
+        <div class="sidebar">
+          <h1 class="sidebar-title">Sorteos</h1>
+
+          <div class="sorteo-categoria">
+            <h3>Semanales</h3>
+            <ul>
+              <li><strong>Tregua:</strong> 1 cena para dos personas</li>
+              <li>1 hamburguesa semanal</li>
+              <li>1 Fernet + 2 cocas</li>
+              <li>1 picada completa</li>
+              <li><strong>Gisela Mondino:</strong> 1 torta</li>
+            </ul>
+          </div>
+
+          <div class="sorteo-categoria">
+            <h3>Mensuales</h3>
+            <ul>
+              <li><strong>CLAN:</strong> 1 conjunto deportivo</li>
+              <li><strong>La Hilda:</strong> un mes gratis de agua</li>
+              <li><strong>Mariana Loiacono:</strong> limpieza facial profunda</li>
+            </ul>
+          </div>
+
+          <div class="sorteo-categoria">
+            <h3>Fin de año</h3>
+            <ul>
+              <li><strong>Zentrix:</strong> sorteo de una moto </li>
+            </ul>
+          </div>
+        </div>
+
+        <br>
+      </div>
+      <div class="bg-container">
+        <button class="btn-suscribite" [routerLink]="['/tiendasAsociadas']">Conoce nuestros negocios adheridos</button>
+      </div>
+      <div class="promo-text">
+        <h4>
+          Para acceder a nuestras promociones y tener la posibilidad de ir a ver a tu equipo
+          <br>
+          <button class="btn-suscribite" [routerLink]="['/suscripcion']">Suscribite</button>
+        </h4>
+      </div>
+
+
+
+    </mat-drawer-content>
+
+  </mat-drawer-container>
+
+
+
+
+
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-logo">
+        <img src="assets/zentrix.png" alt="Logo" />
+        <span>Ruta Pirata | Powered by Zentrix</span>
+      </div>
+      <nav class="footer-nav">
+        <a href="#">Inicio</a>
+        <a href="#">Nosotros</a>
+        <a href="#">Contacto</a>
+        <a href="#">Términos</a>
+      </nav>
+      <div class="footer-social">
+        <a href="#" aria-label="Instagram" target="_blank"><img src="assets/logoInstagram.png" alt="" width="40px"
+            height="40px"></a>
+        <a href="#" aria-label="WhatsApp" target="_blank"><img src="assets/logoWhatsApp.png" alt="" width="45px"
+            height="40px"></a>
+
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <small>© 2025 Ruta Pirata. Todos los derechos reservados.</small>
+    </div>
+  </footer>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- USUARIO PREDETERMINADO---------------------------------------------------------------------------------- -->
+
+<div *ngIf="rolUsuario ==='user'">
+  <div class="video-background"></div>
+  <mat-sidenav-container class="sidenav-container">
+
+
+    <!-- Menú lateral -->
+    <mat-sidenav #drawer position="end" mode="over" class="sidenav">
+      <mat-nav-list>
+        <a mat-list-item [routerLink]="['/quienesSomos']">Quienes somos?</a>
+        <a mat-list-item routerLink="/contacto">Iniciar sesión</a>
+      </mat-nav-list>
+
+    </mat-sidenav>
+
+    <!-- Contenido principal -->
+
+    <mat-sidenav-content>
+      <mat-toolbar color="primary">
+        <!-- Botón hamburguesa -->
+        <button style="cursor: pointer;" mat-icon-button (click)="drawer.toggle()">
+          <mat-icon>menu</mat-icon>
+        </button>
+        <div class="navbar">
+          <div style="display: flex;flex-direction: row; align-items:center;gap: 15px;  margin-left: 15px;">
+            <img src="assets/logo.png" alt="Logo Belgrano" class="logo-belgrano" />
+            <div style="display: flex;flex-direction:row;align-items: flex-start;">
+              <h4 style="color:white;">Ruta pirata | Powered by Zentrix</h4>
+              <a mat-list-item [routerLink]="['/espera']">Espera</a>
+              <!-- <h4></h4> -->
+            </div>
+          </div>
+        </div>
+      </mat-toolbar>
+
+
+
+
+
+
+
+      <!-- <div class="titulos">
+        <div class="powered-wrapper">
+          <img src="https://belgrano.com.ar/wp-content/themes/ed-theme-child/assets/images/logo/logo.svg"
+            alt="Logo Belgrano" class="logo-belgrano" />
+          <span class="powered-text">| Powered by <img src="assets/zentrix2.png" class="logo-zentrix" /></span>
+        </div>
+        <h3 class="lema"><strong>La hinchada que te sigue a todos lados</strong></h3>
+      </div> -->
+
+      <div style="position: relative; bottom:35px;" id="carouselExampleAutoplaying" class="carousel slide"
+        data-bs-ride="carousel" data-bs-interval="3000">
+        <div class="carousel-inner">
+          <div class="carousel-item active">
+            <img src="https://canalshowsport.com.ar/wp-content/uploads/2025/03/4725.jpg" class="d-block w-100" alt="..."
+              width="300px" height="400px">
+          </div>
+          <div class="carousel-item">
+            <img src="https://www.serargentino.com/public/images/2021/03/16161660430-belgrano-ok-773x458.jpg"
+              class="d-block w-100" alt="..." width="300px" height="400px">
+          </div>
+          <div class="carousel-item">
+            <img
+              src="https://www.lavoz.com.ar/resizer/v2/HFW37YZYKVAFHFWKBDVSA72GHA.jpeg?auth=f212e10a33339c84abe79c1dac4e29222b3ebea8e6b8b65c599b3b1801bb4d3a&auth=f212e10a33339c84abe79c1dac4e29222b3ebea8e6b8b65c599b3b1801bb4d3a&quality=75&smart=true&width=980&height=551"
+              class="d-block w-100" alt="..." width="300px" height="400px">
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <div class="info-container">
+        <!--    <div class="info-box">
+          <h2>Misión</h2>
+          <p>Simplificar la experiencia de viajar a ver a Belgrano, permitiendo que cada hincha pueda asegurar su lugar
+            desde
+            casa. Al mismo tiempo, fortalecer la comunidad de Ruta Pirata ofreciendo sorteos ilimitados y beneficios
+            exclusivos que potencien la pasión celeste</p>
+        </div>
+        <div class="info-box">
+          <h2>Visión</h2>
+          <p>Consolidarnos como la empresa que acompaña a cada hincha cordobés en su recorrido por las canchas de la
+            provincia, llevando la pasión futbolera a cada rincón y apoyando a los comercios que son parte del folclore
+            popular</p>
+        </div> -->
+      </div>
+
+      <div class="botones-container">
+        <button class="btn-custom" [routerLink]="['/viajaBelgrano']">Viaja con Belgrano</button>
+        <button class="btn-custom" [routerLink]="['/sorteos']">Sorteos</button>
+        <button class="btn-custom" [routerLink]="['/tiendasAsociadas']">Comercios adheridos</button>
+        <button class="btn-custom" [routerLink]="['/suscripcion']">Suscribite</button>
+      </div>
+
+
+      <!-- <div class="bg-container">
+        <button class="btn-suscribite" [routerLink]="['/tiendasAsociadas']">Conoce nuestros negocios adheridos</button>
+      </div>
+      <div class="promo-text">
+        <h4>
+          Para acceder a nuestras promociones y tener la posibilidad de ir a ver a tu equipo
+          <br>
+          <button class="btn-suscribite" [routerLink]="['/suscripcion']">Suscribite</button>
+        </h4>
+      </div> -->
+
+
+
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+
+  <app-footer></app-footer>
+</div>
+
+
+
+
+<!-- ---------------------------------------------- -->
+<!-- <div *ngIf="rolUsuario ==='user'">
+  <div class="video-background"></div>
+  <div class="navbar">
+    <div style="display: flex;flex-direction: row; align-items:center;">
+      <img src="https://belgrano.com.ar/wp-content/themes/ed-theme-child/assets/images/logo/logo.svg"
+        alt="Logo Belgrano"/>
+
+      <img src="assets/usuario2.png" alt="Logo Belgrano" class="logo-usuario" />
+      <span class="powered-text-user">
+        <button mat-button [matMenuTriggerFor]="menu">{{ nombreUsuario }}</button>
+        img
+      </span>
+    </div>
+    <mat-menu #menu="matMenu">
+
+      <button mat-menu-item>{{emailSuscripto}}</button>
+
+      <p mat-menu-item>
+        {{ usuarioSuscripto === 'True' ? 'Suscripto' : 'Sin suscripción' }}
+      </p>
+
+      <button mat-menu-item (click)="cerrarSesion()">Cerrar sesión</button>
+    </mat-menu>
+  </div>
+
+
+
+  <div class="titulos">
+    <div class="powered-wrapper">
+      <img src="https://belgrano.com.ar/wp-content/themes/ed-theme-child/assets/images/logo/logo.svg"
+        alt="Logo Belgrano" class="logo-belgrano" />
+      <span class="powered-text">| Powered by <img src="assets/zentrix2.png" class="logo-zentrix" /></span>
+    </div>
+    <h3 class="lema"><strong>La hinchada que te sigue a todos lados</strong></h3>
+  </div>
+
+  <div style="position: relative; bottom:35px;" id="carouselExampleAutoplaying" class="carousel slide"
+    data-bs-ride="carousel" data-bs-interval="3000">
+    <div class="carousel-inner">
+      <div class="carousel-item active">
+        <img src="https://canalshowsport.com.ar/wp-content/uploads/2025/03/4725.jpg" class="d-block w-100" alt="..."
+          width="300px" height="400px">
+      </div>
+      <div class="carousel-item">
+        <img src="https://www.serargentino.com/public/images/2021/03/16161660430-belgrano-ok-773x458.jpg"
+          class="d-block w-100" alt="..." width="300px" height="400px">
+      </div>
+      <div class="carousel-item">
+        <img
+          src="https://www.lavoz.com.ar/resizer/v2/HFW37YZYKVAFHFWKBDVSA72GHA.jpeg?auth=f212e10a33339c84abe79c1dac4e29222b3ebea8e6b8b65c599b3b1801bb4d3a&auth=f212e10a33339c84abe79c1dac4e29222b3ebea8e6b8b65c599b3b1801bb4d3a&quality=75&smart=true&width=980&height=551"
+          class="d-block w-100" alt="..." width="300px" height="400px">
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <div class="info-container">
+    <div class="info-box">
+      <h2>Misión</h2>
+      <p>Simplificar la experiencia de viajar a ver a Belgrano, permitiendo que cada hincha pueda asegurar su lugar
+        desde
+        casa. Al mismo tiempo, fortalecer la comunidad de Ruta Pirata ofreciendo sorteos ilimitados y beneficios
+        exclusivos que potencien la pasión celeste</p>
+    </div>
+    <div class="info-box">
+      <h2>Visión</h2>
+      <p>Consolidarnos como la empresa que acompaña a cada hincha cordobés en su recorrido por las canchas de la
+        provincia, llevando la pasión futbolera a cada rincón y apoyando a los comercios que son parte del folclore
+        popular</p>
+    </div>
+  </div>
+
+  <div class="grilla">
+    <div class="">
+
+    </div>
+
+    <div class="partidos-container">
+      <div class="tarjeta-partido">
+        <div class="partido-header">
+          <h1>ANTERIOR</h1>
+          <h4>TORNEO CLAUSURA</h4>
+        </div>
+        <div class="partido-cuerpo">
+          <div class="equipo">
+            <img src="https://tmssl.akamaized.net//images/wappen/big/12179.png?lm=1658260209" />
+            <p>Ind. Rivadavia</p>
+          </div>
+          <div class="resultado">0 - 1</div>
+          <div class="equipo">
+            <img src="https://belgrano.com.ar/wp-content/themes/ed-theme-child/assets/images/develop/belgrano.png" />
+            <p>Belgrano</p>
+          </div>
+        </div>
+        <p class="detalle">vie 25/07/2025 - A confirmar / Visitante</p>
+
+        <button class="boton-compra">
+          VER FORMACIÓN
+        </button>
+      </div>
+
+      <div class="tarjeta-partido">
+        <div class="partido-header">
+          <h1>PRÓXIMO</h1>
+          <h4>TORNEO CLAUSURA</h4>
+        </div>
+        <div class="partido-cuerpo">
+          <div class="equipo">
+            <img src="https://belgrano.com.ar/wp-content/themes/ed-theme-child/assets/images/develop/belgrano.png" />
+            <p>Belgrano</p>
+          </div>
+          <div class="resultado">- - -</div>
+          <div class="equipo">
+            <img src="https://tmssl.akamaized.net//images/wappen/big/830.png?lm=1412763415" />
+            <p>Banfield</p>
+          </div>
+        </div>
+        <p class="detalle">sáb 09/08/2025 - A confirmar / Visitante</p>
+
+
+        <DIV style="display: flex; flex-direction: row;">
+          <button (click)="verificarSuscripcion()" class="boton-compra">
+            VER FORMACIÓN
+          </button>
+          <button class="boton-compra" [routerLink]="['/compraBoleto']">
+            COMPRAR BOLETOS
+          </button>
+        </DIV>
+      </div>
+    </div>
+
+    <div class="sidebar">
+      <h1 class="sidebar-title">Sorteos</h1>
+
+      <div class="sorteo-categoria">
+        <h3>Semanales</h3>
+        <ul>
+          <li><strong>Tregua:</strong> 1 cena para dos personas</li>
+          <li>1 hamburguesa semanal</li>
+          <li>1 Fernet + 2 cocas</li>
+          <li>1 picada completa</li>
+          <li><strong>Gisela Mondino:</strong> 1 torta</li>
+        </ul>
+      </div>
+
+      <div class="sorteo-categoria">
+        <h3>Mensuales</h3>
+        <ul>
+          <li><strong>CLAN:</strong> 1 conjunto deportivo</li>
+          <li><strong>La Hilda:</strong> un mes gratis de agua</li>
+          <li><strong>Mariana Loiacono:</strong> limpieza facial profunda</li>
+        </ul>
+      </div>
+
+      <div class="sorteo-categoria">
+        <h3>Fin de año</h3>
+        <ul>
+          <li><strong>Zentrix:</strong> sorteo de una moto </li>
+        </ul>
+      </div>
+    </div>
+
+    <br>
+  </div>
+  <div class="bg-container">
+    <button class="btn-suscribite" [routerLink]="['/tiendasAsociadas']">Conoce nuestros negocios adheridos</button>
+  </div>
+  <div class="promo-text">
+    <h4>
+      Para acceder a nuestras promociones y tener la posibilidad de ir a ver a tu equipo
+      <br>
+      <button class="btn-suscribite" [routerLink]="['/suscripcion']">Suscribite</button>
+    </h4>
+  </div>
+
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-logo">
+        <img src="assets/zentrix.png" alt="Logo" />
+        <span>Ruta Pirata | Powered by Zentrix</span>
+      </div>
+      <nav class="footer-nav">
+        <a href="#">Inicio</a>
+        <a href="#">Nosotros</a>
+        <a href="#">Contacto</a>
+        <a href="#">Términos</a>
+      </nav>
+      <div class="footer-social">
+        <a href="#" aria-label="Instagram" target="_blank"><img src="assets/logoInstagram.png" alt="" width="40px"
+            height="40px"></a>
+        <a href="#" aria-label="WhatsApp" target="_blank"><img src="assets/logoWhatsApp.png" alt="" width="45px"
+            height="40px"></a>
+
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <small>© 2025 Ruta Pirata. Todos los derechos reservados.</small>
+    </div>
+  </footer>
+</div> -->

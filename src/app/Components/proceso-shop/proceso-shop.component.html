@@ -1,0 +1,136 @@
+<div class="bg-container">
+  <div class="login-box">
+    <h1>Tiendas asociadas</h1>
+    <h5>Formando parte de la app accedé a descuentos exclusivos en los siguientes negocios adheridos</h5>
+    <br>
+    <section>
+      <h2>Gastronomía</h2>
+      <div class="card-row">
+        <div class="card">
+          <a href="https://www.instagram.com/treguarestaurant?igsh=MTdmaFY10HlrOTBrcQ==" target="_blank">
+            <div class="image-container">
+              <img class="logo" src="assets/tregua.jpg" alt="Tregua" />
+              <span class="discount">15%</span>
+            </div>
+            <h4>Restaurante 25 de Mayo 703</h4>
+            <h4>Barrio General Paz</h4>
+          </a>
+        </div>
+        <div class="card">
+          <a href="https://www.instagram.com/crumble_cakesok?igsh=MWVvNDJpY3YxbnUwdg==" target="_blank">
+            <div class="image-container">
+              <img class="logo" src="assets/crumbleCakes.jpg" alt="Crumble Cakes" />
+              <span class="discount">20%</span>
+            </div>
+            <h2>Crumble Cakes</h2>
+            <h4>Pastelería con envíos a domicilio</h4>
+          </a>
+        </div>
+        <div class="card">
+          <a href="#" target="_blank">
+            <div class="image-container">
+              <img class="logo" src="assets/wasa.jpg" alt="Crumble Cakes" /><span class="discount">15%</span>
+              <h2>Wasa Food</h2>
+            </div>
+          </a>
+        </div>
+        <div class="card">
+          <a href="#" target="_blank">
+            <div class="image-container">
+              <img class="logo" src="assets/carmela.jpg" alt="Crumble Cakes" />
+              <span class="discount">15%</span>
+            </div>
+            <h2>Carmela Patisserie</h2>
+          </a>
+        </div>
+        <div class="card">
+          <a href="#" target="_blank">
+            <div class="image-container">
+              <img class="logo" src="assets/mate.jpg" alt="Comedor IME" />
+              <span class="discount">15%</span>
+            </div>
+            <h2>Cebando Mates</h2>
+            <h4>Hipólito Vieytes 1313</h4>
+            <h4>Caseros 1210</h4>
+          </a>
+        </div>
+      </div>
+    </section>
+    <section>
+      <h2>Servicios</h2>
+      <div class="card-row">
+        <div class="card">
+          <a href="#" target="_blank">
+            <div class="image-container">
+              <img class="logo" src="assets/hilda.jpg" alt="La Hilda" />
+              <span class="discount">20%</span>
+            </div>
+          </a>
+          <h2>Embotelladora de Agua "La Hilda"</h2>
+          <h4>Servicio domiciliario de agua</h4>
+        </div>
+        <div class="card">
+          <a href="https://www.instagram.com/treguarestaurant?igsh=MTdmaFY10HlrOTBrcQ==" target="_blank">
+            <div class="image-container">
+              <img class="logo" src="assets/ferreteria.jpg" alt="Tregua" />
+              <span class="discount">15%</span>
+            </div>
+            <h2>Ferreterias Shop</h2>
+            <h4>Misiones 231</h4>
+            <h4>Pueyrredón 282</h4>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Salud y Bienestar</h2>
+      <div class="card-row">
+        <div class="card">
+          <a href="#" target="_blank">
+            <div class="image-container">
+              <img class="logo" src="assets/marianaLoiacono.jpg" alt="Mariana Loiacono" />
+              <span class="discount">10%</span>
+            </div>
+            <h2>Dra. Mariana Loiacono</h2>
+            <h4>Medicina estética, tratamientos corporales y faciales, depilación definitiva.</h4>
+            <h4>Roma 957</h4>
+            <h4>Barrio General Paz</h4>
+          </a>
+        </div>
+
+      </div>
+    </section>
+    <section>
+      <h2>Indumentaria</h2>
+      <div class="card-row">
+        <div class="card">
+          <a href="#" target="_blank">
+            <div class="image-container">
+              <img class="logo" src="assets/clan.jpg" alt="Mariana Loiacono" />
+              <span class="discount">15%</span>
+            </div>
+            <h2>CLAN</h2>
+            <h4>Hipólito Irigoyen 31 Piso 3</h4>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div>
+      <button style="color:white" mat-button matStepperPrevious [routerLink]="['/dashboard']">Volver</button>
+    </div>
+
+    <div *ngIf="estaSuscripto(); else noSuscripto">
+      <h3>Tu código QR</h3>
+      <app-usuario-qr></app-usuario-qr>
+    </div>
+
+    <ng-template #noSuscripto>
+      <p>No tienes suscripción activa.</p>
+    </ng-template>
+
+
+  </div>
+</div>
+<app-footer></app-footer>

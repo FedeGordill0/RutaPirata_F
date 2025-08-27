@@ -1,0 +1,56 @@
+<div class="bg-container">
+  <div class="login-box">
+    <h1>Crear nueva cuenta</h1>
+    <br>
+    <form [formGroup]="formulario">
+
+      <mat-form-field>
+        <mat-label for="nombre">Nombre</mat-label>
+        <input style="color: white;" matInput type="text" name="nombre" id="nombre" formControlName="nombre">
+
+      </mat-form-field>
+
+      <br>
+      <mat-form-field>
+        <mat-label for="clave">Clave</mat-label>
+        <input style="color: white;" matInput [type]="hide() ? 'password' : 'text'" name="clave" id="clave"
+          formControlName="clave" />
+
+        <button mat-icon-button matSuffix (click)="clickEvent($event)" [attr.aria-label]="'Hide password'"
+          [attr.aria-pressed]="hide()">
+          <mat-icon>{{hide() ? 'visibility_off' : 'visibility'}}</mat-icon>
+        </button>
+      </mat-form-field>
+
+      <br>
+      <mat-form-field>
+        <mat-label for="email">Correo Electrónico</mat-label>
+        <input style="color: white;" matInput type="text" name="email" id="email" formControlName="email">
+
+      </mat-form-field>
+
+      <br>
+
+      <mat-form-field>
+        <mat-label for="dni">DNI</mat-label>
+        <input style="color: white;" matInput type="text" name="dni" id="dni" formControlName="dni">
+
+      </mat-form-field>
+
+      <!-- <mat-form-field appearance="outline" style="width: 100%;">
+        <mat-label>Grupo Sanguíneo</mat-label>
+        <mat-select formControlName="grupoSanguineo">
+          <mat-option *ngFor="let grupo of ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']" [value]="grupo">
+            {{ grupo }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field> -->
+      <br>
+      <div
+        style="display: flex; flex-direction: row; align-items: center; justify-content: center; align-items: center;">
+        <button class="btn btn-danger" [routerLink]="['/login']">Volver</button>
+        <button style="margin-left: 10px;" class="btn btn-primary" (click)="registrar()">Registrar</button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,18 @@
+<h1>Insertar forma de pago</h1>
+<form [formGroup]="formulario">
+  <mat-form-field appearance="outline">
+    <mat-label>Nombre</mat-label>
+    <input style="color: white;" matInput formControlName="nombre">
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Descripción</mat-label>
+    <input style="color: white;" matInput formControlName="descripcion">
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Porcentaje</mat-label>
+    <input style="color: white;" matInput formControlName="porcentaje">
+  </mat-form-field>
+
+
+  <button mat-raised-button color="primary" (click)="insertarFormaPago()">Crear forma de pago</button>
+</form>

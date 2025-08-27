@@ -1,0 +1,10 @@
+<h1>Partidos</h1>
+<ul *ngFor="let p of listadoPartidos">
+  <li>{{p.fecha}}</li>
+  <li>{{p.equipoLocal}}</li>
+  <li>{{p.equipoVisitante}}</li>
+  <li>{{p.ubicacion}}</li>
+  <li>{{p.resultado}}</li>
+  <button [routerLink]="['/modificarPartido/' + p.id]">Modificar</button>
+  <app-partido-eliminar [partido]="p.id" (onEliminar)="actualizarListado()"></app-partido-eliminar>
+</ul>
